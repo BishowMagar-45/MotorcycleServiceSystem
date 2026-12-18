@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        nav {
+            background-color: #17202a;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .appointment-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .appointment-card h3 {
+            color: #17202a;
+        }
+
+        .status {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .pending {
+            color: #d68910;
+        }
+
+        .confirmed {
+            color: #16a085;
+        }
+
+        .cancelled {
+            color: #e74c3c;
+        }
+
+        .completed {
+            color: #2980b9;
+        }
+
+        .book-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>Brothers Auto Point</h2>
+
+        <div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1>My Appointments</h1>
+
+        <a href="{% url 'book_appointment' %}" class="book-button">
+            + Book New Appointment
+        </a>
+
+        {% for appointment in appointments %}
+
+            <div class="appointment-card">
+
+                <h3>{{ appointment.motorcycle.brand }}
+                    {{ appointment.motorcycle.model }}</h3>
+
+                <p>
+                    <strong>Registration Number:</strong>
+                    {{ appointment.motorcycle.registration_number }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ appointment.appointment_date }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ appointment.appointment_time }}
+                </p>
+
+                <p>
+                    <strong>Problem:</strong>
+                    {{ appointment.problem_description }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status {{ appointment.status }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>You have not booked any appointments yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from .forms import CustomerRegistrationForm, MotorcycleForm
+from .forms import CustomerRegistrationForm, MotorcycleForm, AppointmentForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from .models import Customer, Motorcycle
+from .models import Customer, Motorcycle, Appointment
 
 # Create your views here.
 
@@ -121,4 +121,51 @@ def add_motorcycle(request):
 
     return render(request, 'service/add_motorcycle.html', {
         'form': form
+    })
+
+@login_required(login_url='login')
+def book_appointment(request):
+
+    customer = Customer.objects.filter(user=request.user).first()
+
+    if not customer:
+        return redirect('dashboard')
+
+    # Get only motorcycles belonging to this customer
+    motorcycles = Motorcycle.objects.filter(customer=customer)
+
+    if request.method == 'POST':
+        form = AppointmentForm(request.POST)
+
+        # Restrict motorcycle choices to the logged-in customer
+        form.fields['motorcycle'].queryset = motorcycles
+
+        if form.is_valid():
+            appointment = form.save(commit=False)
+            appointment.save()
+
+            return redirect('my_appointments')
+
+    else:
+        form = AppointmentForm()
+        form.fields['motorcycle'].queryset = motorcycles
+
+    return render(request, 'service/book_appointment.html', {
+        'form': form
+    })
+
+@login_required(login_url='login')
+def my_appointments(request):
+
+    customer = Customer.objects.filter(user=request.user).first()
+
+    if customer:
+        appointments = Appointment.objects.filter(
+            motorcycle__customer=customer
+        ).order_by('-appointment_date', '-appointment_time')
+    else:
+        appointments = Appointment.objects.none()
+
+    return render(request, 'service/my_appointments.html', {
+        'appointments': appointments
     })

@@ -1,7 +1,7 @@
 
 from django import forms
 from django.contrib.auth.models import User
-from .models import Customer, Motorcycle
+from .models import Customer, Motorcycle, Appointment
 
 
 class CustomerRegistrationForm(forms.ModelForm):
@@ -49,3 +49,29 @@ class MotorcycleForm(forms.ModelForm):
             'engine_number',
             'current_km'
         ]
+
+class AppointmentForm(forms.ModelForm):
+
+    class Meta:
+        model = Appointment
+
+        fields = [
+            'motorcycle',
+            'appointment_date',
+            'appointment_time',
+            'problem_description'
+        ]
+
+        widgets = {
+            'appointment_date': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
+
+            'appointment_time': forms.TimeInput(
+                attrs={'type': 'time'}
+            ),
+
+            'problem_description': forms.Textarea(
+                attrs={'rows': 4}
+            ),
+        }
