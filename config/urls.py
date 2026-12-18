@@ -29,4 +29,5 @@ urlpatterns = [
     path('add-motorcycle/', views.add_motorcycle, name='add_motorcycle'),
     path('book-appointment/', views.book_appointment, name='book_appointment'),
     path('my-appointments/', views.my_appointments, name='my_appointments'),
+    path('service-history/',views.service_history,name='service_history'),
 ]

@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from .forms import CustomerRegistrationForm, MotorcycleForm, AppointmentForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from .models import Customer, Motorcycle, Appointment
+from .models import Customer, Motorcycle, Appointment, ServiceRecord
 
 # Create your views here.
 
@@ -169,3 +169,21 @@ def my_appointments(request):
     return render(request, 'service/my_appointments.html', {
         'appointments': appointments
     })
+
+
+@login_required(login_url='login')
+def service_history(request):
+    customer = Customer.objects.filter(user=request.user).first()
+
+    if customer:
+        records = ServiceRecord.objects.filter(
+            motorcycle__customer=customer
+        ).order_by('-created_at')
+    else:
+        records = ServiceRecord.objects.none()
+
+    return render(
+        request,
+        'service/service_history.html',
+        {'records': records}
+    )
