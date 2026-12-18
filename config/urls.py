@@ -30,4 +30,6 @@ urlpatterns = [
     path('book-appointment/', views.book_appointment, name='book_appointment'),
     path('my-appointments/', views.my_appointments, name='my_appointments'),
     path('service-history/',views.service_history,name='service_history'),
+    path('admin-appointments/',views.admin_appointments,name='admin_appointments'),
+    path('update-appointment/<int:appointment_id>/',views.update_appointment_status,name='update_appointment_status'),
 ]

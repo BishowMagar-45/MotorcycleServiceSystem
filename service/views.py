@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from .forms import CustomerRegistrationForm, MotorcycleForm, AppointmentForm
 from django.contrib.auth import authenticate, login, logout
@@ -187,3 +187,43 @@ def service_history(request):
         'service/service_history.html',
         {'records': records}
     )
+
+# Admin appointment view
+@login_required(login_url='login')
+def admin_appointments(request):
+
+    # Allow only admin/staff users
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    appointments = Appointment.objects.select_related(
+        'motorcycle',
+        'motorcycle__customer'
+    ).order_by('-appointment_date', '-appointment_time')
+
+    return render(
+        request,
+        'service/admin_appointments.html',
+        {'appointments': appointments}
+    )
+
+
+@login_required(login_url='login')
+def update_appointment_status(request, appointment_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        appointment = get_object_or_404(
+            Appointment,
+            id=appointment_id
+        )
+
+        new_status = request.POST.get('status')
+
+        if new_status in ['confirmed', 'cancelled']:
+            appointment.status = new_status
+            appointment.save()
+
+    return redirect('admin_appointments')
