@@ -24,4 +24,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.customer_login, name='login'),
     path('logout/', views.customer_logout, name='logout'),
+    path('dashboard/', views.customer_dashboard, name='dashboard'),
+    path('my-motorcycles/', views.my_motorcycles, name='my_motorcycles'),
+    path('add-motorcycle/', views.add_motorcycle, name='add_motorcycle'),
 ]

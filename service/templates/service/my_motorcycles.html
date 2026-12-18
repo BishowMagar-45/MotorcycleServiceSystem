@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Motorcycles</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+        }
+
+        nav {
+            background-color: #17202a;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .motorcycle-card {
+            background-color: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .motorcycle-card h3 {
+            color: #17202a;
+        }
+
+        .motorcycle-card p {
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>Brothers Auto Point</h2>
+
+        <div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1>My Motorcycles</h1>
+        <a href="{% url 'add_motorcycle' %}">+ Register New Motorcycle</a>
+        <p>View your registered motorcycles below.</p>
+
+        {% for motorcycle in motorcycles %}
+
+            <div class="motorcycle-card">
+
+                <h3>{{ motorcycle.brand }} {{ motorcycle.model }}</h3>
+
+                <p>
+                    <strong>Registration Number:</strong>
+                    {{ motorcycle.registration_number }}
+                </p>
+
+                <p>
+                    <strong>Engine Number:</strong>
+                    {{ motorcycle.engine_number }}
+                </p>
+
+                <p>
+                    <strong>Current KM:</strong>
+                    {{ motorcycle.current_km }} KM
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>You have not registered any motorcycles yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

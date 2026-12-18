@@ -1,8 +1,9 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from .forms import CustomerRegistrationForm
+from .forms import CustomerRegistrationForm, MotorcycleForm
 from django.contrib.auth import authenticate, login, logout
-from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from .models import Customer, Motorcycle
 
 # Create your views here.
 
@@ -58,9 +59,7 @@ def customer_login(request):
         )
 
         if user is not None:
-
             login(request, user)
-
             return redirect('home')
 
         else:
@@ -74,3 +73,52 @@ def customer_login(request):
 def customer_logout(request):
     logout(request)
     return redirect('home')
+
+
+@login_required(login_url='login')
+def customer_dashboard(request):
+    customer = Customer.objects.filter(user=request.user).first()
+
+    return render(request, 'service/dashboard.html', {
+        'customer': customer
+    })
+
+
+@login_required(login_url='login')
+def my_motorcycles(request):
+
+    customer = Customer.objects.filter(user=request.user).first()
+
+    if customer:
+        motorcycles = Motorcycle.objects.filter(customer=customer)
+    else:
+        motorcycles = Motorcycle.objects.none()
+
+    return render(request, 'service/my_motorcycles.html', {
+        'motorcycles': motorcycles
+    })
+
+@login_required(login_url='login')
+def add_motorcycle(request):
+
+    customer = Customer.objects.filter(user=request.user).first()
+
+    if not customer:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        form = MotorcycleForm(request.POST)
+
+        if form.is_valid():
+            motorcycle = form.save(commit=False)
+            motorcycle.customer = customer
+            motorcycle.save()
+
+            return redirect('my_motorcycles')
+
+    else:
+        form = MotorcycleForm()
+
+    return render(request, 'service/add_motorcycle.html', {
+        'form': form
+    })

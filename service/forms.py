@@ -1,13 +1,12 @@
 
 from django import forms
 from django.contrib.auth.models import User
-from .models import Customer
+from .models import Customer, Motorcycle
 
 
 class CustomerRegistrationForm(forms.ModelForm):
 
     username = forms.CharField(max_length=150)
-
     password = forms.CharField(
         widget=forms.PasswordInput
     )
@@ -38,3 +37,15 @@ class CustomerRegistrationForm(forms.ModelForm):
             self.add_error('confirm_password', 'Passwords do not match.')
 
         return cleaned_data
+
+class MotorcycleForm(forms.ModelForm):
+
+    class Meta:
+        model = Motorcycle
+        fields = [
+            'registration_number',
+            'brand',
+            'model',
+            'engine_number',
+            'current_km'
+        ]
