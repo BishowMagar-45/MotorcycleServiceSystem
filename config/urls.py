@@ -32,4 +32,7 @@ urlpatterns = [
     path('service-history/',views.service_history,name='service_history'),
     path('admin-appointments/',views.admin_appointments,name='admin_appointments'),
     path('update-appointment/<int:appointment_id>/',views.update_appointment_status,name='update_appointment_status'),
+    path('admin-service-records/',views.admin_service_records,name='admin_service_records'),
+    path('add-service-record/',views.add_service_record,name='add_service_record'),
+    path('update-service-status/<int:record_id>/',views.update_service_status,name='update_service_status'),
 ]

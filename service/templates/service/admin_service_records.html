@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Service Records</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+        }
+
+        nav {
+            background: #1f2937;
+            color: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            color: #1f2937;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .add-btn {
+            background: #dc2626;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .record-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .record-card h2 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+
+        .details {
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .in_progress {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Brothers Auto Point - Admin</h2>
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="top-section">
+        <div>
+            <h1>Manage Service Records</h1>
+            <p>View and manage motorcycle servicing records.</p>
+        </div>
+
+        <a href="{% url 'add_service_record' %}" class="add-btn">
+            + Add Service Record
+        </a>
+    </div>
+
+    {% for record in records %}
+
+        <div class="record-card">
+
+            <h2>
+                {{ record.motorcycle.brand }}
+                {{ record.motorcycle.model }}
+            </h2>
+
+            <div class="details">
+
+                <p>
+                    <strong>Customer:</strong>
+                    {{ record.motorcycle.customer.name }}
+                </p>
+
+                <p>
+                    <strong>Registration Number:</strong>
+                    {{ record.motorcycle.registration_number }}
+                </p>
+
+                <p>
+                    <strong>Service Type:</strong>
+                    {{ record.service_type }}
+                </p>
+
+                <p>
+                    <strong>Problem Found:</strong>
+                    {{ record.problem_found|default:"Not recorded" }}
+                </p>
+
+                <p>
+                    <strong>Work Performed:</strong>
+                    {{ record.work_performed|default:"Not recorded" }}
+                </p>
+
+                <p>
+                    <strong>Service Cost:</strong>
+                    Rs. {{ record.service_cost }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ record.created_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    <span class="status {{ record.status }}">
+                        {{ record.get_status_display }}
+                    </span>
+                </p>
+                <form method="POST" action="{% url 'update_service_status' record.id %}">
+                    {% csrf_token %}
+
+                    <label>Update Status:</label>
+
+                    <select name="status">
+                        <option value="pending" {% if record.status == 'pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="in_progress" {% if record.status == 'in_progress' %}selected{% endif %}>
+                            In Progress
+                        </option>
+
+                        <option value="completed" {% if record.status == 'completed' %}selected{% endif %}>
+                            Completed
+                        </option>
+                    </select>
+
+                    <button type="submit">Update Status</button>
+                </form>
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No Service Records Found</h3>
+            <p>Service records will appear here.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

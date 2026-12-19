@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
-from .forms import CustomerRegistrationForm, MotorcycleForm, AppointmentForm
+from .forms import CustomerRegistrationForm, MotorcycleForm, AppointmentForm, ServiceRecordForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from .models import Customer, Motorcycle, Appointment, ServiceRecord
@@ -207,7 +207,7 @@ def admin_appointments(request):
         {'appointments': appointments}
     )
 
-
+# Admin appointment status update view
 @login_required(login_url='login')
 def update_appointment_status(request, appointment_id):
 
@@ -227,3 +227,67 @@ def update_appointment_status(request, appointment_id):
             appointment.save()
 
     return redirect('admin_appointments')
+
+# Admin service record view
+@login_required(login_url='login')
+def admin_service_records(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    records = ServiceRecord.objects.select_related(
+        'motorcycle',
+        'motorcycle__customer'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'service/admin_service_records.html',
+        {'records': records}
+    )
+
+
+@login_required(login_url='login')
+def add_service_record(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        form = ServiceRecordForm(request.POST)
+
+        if form.is_valid():
+            form.save() # Store service record in SQLite
+            return redirect('admin_service_records')
+
+    else:
+        form = ServiceRecordForm()
+
+    return render(
+        request,
+        'service/add_service_record.html',
+        {'form': form}
+    )
+
+# Admin service status (pending, in progress, completed)
+@login_required(login_url='login')
+def update_service_status(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        record = get_object_or_404(
+            ServiceRecord,
+            id=record_id
+        )
+
+        new_status = request.POST.get('status')
+
+        valid_statuses = dict(ServiceRecord.STATUS_CHOICES)
+
+        if new_status in valid_statuses:
+            record.status = new_status
+            record.save()
+
+    return redirect('admin_service_records')

@@ -1,7 +1,7 @@
 
 from django import forms
 from django.contrib.auth.models import User
-from .models import Customer, Motorcycle, Appointment
+from .models import Customer, Motorcycle, Appointment, ServiceRecord
 
 
 class CustomerRegistrationForm(forms.ModelForm):
@@ -74,4 +74,23 @@ class AppointmentForm(forms.ModelForm):
             'problem_description': forms.Textarea(
                 attrs={'rows': 4}
             ),
+        }
+
+class ServiceRecordForm(forms.ModelForm):
+
+    class Meta:
+        model = ServiceRecord
+        fields = [
+            'motorcycle',
+            'appointment',
+            'service_type',
+            'problem_found',
+            'work_performed',
+            'service_cost',
+            'status'
+        ]
+
+        widgets = {
+            'problem_found': forms.Textarea(attrs={'rows': 3}),
+            'work_performed': forms.Textarea(attrs={'rows': 3}),
         }
