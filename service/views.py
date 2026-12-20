@@ -269,6 +269,31 @@ def add_service_record(request):
         {'form': form}
     )
 
+# Admin edit service record view
+@login_required(login_url='login')
+def edit_service_record(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    record = get_object_or_404(ServiceRecord, id=record_id)
+
+    if request.method == 'POST':
+        form = ServiceRecordForm(request.POST, instance=record)
+
+        if form.is_valid():
+            form.save()
+            return redirect('admin_service_records')
+
+    else:
+        form = ServiceRecordForm(instance=record)
+
+    return render(
+        request,
+        'service/edit_service_record.html',
+        {'form': form}
+    )
+
 # Admin service status (pending, in progress, completed)
 @login_required(login_url='login')
 def update_service_status(request, record_id):
