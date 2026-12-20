@@ -87,6 +87,7 @@ class ServiceRecordForm(forms.ModelForm):
             'problem_found',
             'work_performed',
             'service_cost',
+            'estimated_time',
             'status'
         ]
 

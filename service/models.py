@@ -78,6 +78,12 @@ class ServiceRecord(models.Model):
         default=0
     )
 
+    estimated_time = models.CharField(
+    max_length=50,
+    blank=True,
+    null=True
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,

@@ -149,6 +149,11 @@
                 </p>
 
                 <p>
+                    <strong>Estimated Time:</strong>
+                    {{ record.estimated_time|default:"Not specified" }}
+                </p>
+                
+                <p>
                     <strong>Status:</strong>
 
                     <span class="status {{ record.status }}">

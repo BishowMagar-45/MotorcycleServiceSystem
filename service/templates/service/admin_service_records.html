@@ -176,6 +176,11 @@
                 </p>
 
                 <p>
+                    <strong>Estimated Time:</strong>
+                    {{ record.estimated_time|default:"Not specified" }}
+                </p>
+
+                <p>
                     <strong>Date:</strong>
                     {{ record.created_at|date:"d M Y" }}
                 </p>
