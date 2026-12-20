@@ -294,6 +294,19 @@ def edit_service_record(request, record_id):
         {'form': form}
     )
 
+# Delete view
+@login_required(login_url='login')
+def delete_service_record(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        record = get_object_or_404(ServiceRecord, id=record_id)
+        record.delete()
+
+    return redirect('admin_service_records')
+
 # Admin service status (pending, in progress, completed)
 @login_required(login_url='login')
 def update_service_status(request, record_id):

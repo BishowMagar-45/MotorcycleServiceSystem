@@ -36,4 +36,5 @@ urlpatterns = [
     path('add-service-record/',views.add_service_record,name='add_service_record'),
     path('edit-service-record/<int:record_id>/',views.edit_service_record,name='edit_service_record'),
     path('update-service-status/<int:record_id>/',views.update_service_status,name='update_service_status'),
+    path('delete-service-record/<int:record_id>/',views.delete_service_record,name='delete_service_record'),
 ]

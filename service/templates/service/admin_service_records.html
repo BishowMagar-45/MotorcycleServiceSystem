@@ -216,6 +216,15 @@
                 <a href="{% url 'edit_service_record' record.id %}">
                     Edit Service Record
                 </a>
+                <form method="POST"
+                    action="{% url 'delete_service_record' record.id %}"
+                    onsubmit="return confirm('Are you sure you want to delete this service record?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit">Delete Service Record</button>
+
+                </form>
             </div>
 
         </div>
