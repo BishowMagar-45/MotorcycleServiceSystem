@@ -1,247 +1,112 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Appointments</title>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_appointments.css' %}">
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block title %}Manage Appointments | Admin{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f5f7;
-        }
-
-        nav {
-            background: #1f2937;
-            color: white;
-            padding: 18px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 1200px;
-            margin: 40px auto;
-        }
-
-        h1 {
-            color: #1f2937;
-        }
-
-        .appointment-card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .appointment-card h2 {
-            margin-top: 0;
-            color: #1f2937;
-        }
-
-        .details {
-            line-height: 1.8;
-            color: #444;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .confirmed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .cancelled {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .completed {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .empty {
-            background: white;
-            padding: 30px;
-            text-align: center;
-            border-radius: 10px;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #dc2626;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        .actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .actions form {
-            margin: 0;
-        }
-
-        .actions button {
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .confirm-btn {
-            background: #16a34a;
-        }
-
-        .cancel-btn {
-            background: #dc2626;
-        }
-
-        .confirm-btn:hover {
-            background: #15803d;
-        }
-
-        .cancel-btn:hover {
-            background: #b91c1c;
-        }
-    </style>
-</head>
-
-<body>
-
-<nav>
-    <h2>Brothers Auto Point - Admin</h2>
-
-    <div>
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'logout' %}">Logout</a>
-    </div>
-</nav>
+{% block content %}
 
 <div class="container">
 
-    <h1>Manage Appointments</h1>
-    <p>View and manage all customer service appointments.</p>
+    <div class="page-heading">
+        <h1>Manage Appointments</h1>
+        <p>View and manage all customer service appointments.</p>
+    </div>
+
 
     {% for appointment in appointments %}
 
         <div class="appointment-card">
 
-            <h2>
-                {{ appointment.motorcycle.brand }}
-                {{ appointment.motorcycle.model }}
-            </h2>
+            <div class="card-header">
 
-            <div class="details">
+                <h2>
+                    {{ appointment.motorcycle.brand }}
+                    {{ appointment.motorcycle.model }}
+                </h2>
 
-                <p>
-                    <strong>Customer:</strong>
-                    {{ appointment.motorcycle.customer.name }}
-                </p>
-
-                <p>
-                    <strong>Phone:</strong>
-                    {{ appointment.motorcycle.customer.phone }}
-                </p>
-
-                <p>
-                    <strong>Registration Number:</strong>
-                    {{ appointment.motorcycle.registration_number }}
-                </p>
-
-                <p>
-                    <strong>Date:</strong>
-                    {{ appointment.appointment_date }}
-                </p>
-
-                <p>
-                    <strong>Time:</strong>
-                    {{ appointment.appointment_time }}
-                </p>
-
-                <p>
-                    <strong>Problem:</strong>
-                    {{ appointment.problem_description }}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-
-                    <span class="status {{ appointment.status }}">
-                        {{ appointment.get_status_display }}
-                    </span>
-                </p>
-
-                {% if appointment.status == 'pending' %}
-
-                    <div class="actions">
-
-                        <form method="POST"
-                            action="{% url 'update_appointment_status' appointment.id %}">
-
-                            {% csrf_token %}
-
-                            <input type="hidden" name="status" value="confirmed">
-
-                            <button type="submit" class="confirm-btn">
-                                Confirm Appointment
-                            </button>
-
-                        </form>
-
-                        <form method="POST"
-                            action="{% url 'update_appointment_status' appointment.id %}">
-
-                            {% csrf_token %}
-
-                            <input type="hidden" name="status" value="cancelled">
-
-                            <button type="submit" class="cancel-btn">
-                                Cancel Appointment
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                {% endif %}
+                <span class="status {{ appointment.status }}">
+                    {{ appointment.get_status_display }}
+                </span>
 
             </div>
 
+
+            <div class="details">
+
+                <div class="detail-item">
+                    <strong>Customer Name</strong>
+                    <span>{{ appointment.motorcycle.customer.name }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Phone Number</strong>
+                    <span>{{ appointment.motorcycle.customer.phone }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Registration Number</strong>
+                    <span>{{ appointment.motorcycle.registration_number }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Appointment Date</strong>
+                    <span>{{ appointment.appointment_date }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Appointment Time</strong>
+                    <span>{{ appointment.appointment_time }}</span>
+                </div>
+
+                <div class="detail-item problem">
+                    <strong>Customer's Problem</strong>
+                    <span>{{ appointment.problem_description }}</span>
+                </div>
+
+            </div>
+
+
+            {% if appointment.status == 'pending' %}
+
+                <div class="actions">
+
+                    <form method="POST"
+                        action="{% url 'update_appointment_status' appointment.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="confirmed">
+
+                        <button type="submit" class="confirm-btn">
+                            Confirm Appointment
+                        </button>
+
+                    </form>
+
+
+                    <form method="POST"
+                        action="{% url 'update_appointment_status' appointment.id %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="status" value="cancelled">
+
+                        <button type="submit" class="cancel-btn">
+                            Cancel Appointment
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
         </div>
+
 
     {% empty %}
 
@@ -252,11 +117,6 @@
 
     {% endfor %}
 
-    <a href="{% url 'home' %}" class="back-link">
-        ← Back to Home
-    </a>
-
 </div>
 
-</body>
-</html>
+{% endblock %}

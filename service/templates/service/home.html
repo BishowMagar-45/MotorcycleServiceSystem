@@ -1,101 +1,256 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Motorcycle Service System</title>
+    <title>TVS Gyaneshwor | Brothers Auto Point</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 
-        nav {
-            background-color: #17202a;
-            color: white;
-            padding: 20px 40px;
-             display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        nav h2 {
-            margin: 0;
-        }
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-size: 16px;
-        }
-
-        .nav-links a:hover {
-            color: #e74c3c;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 100px 20px;
-            background-color: #ffffff;
-        }
-
-        .hero h1 {
-            font-size: 38px;
-            color: #17202a;
-        }
-
-        .hero p {
-            font-size: 18px;
-            color: #555555;
-        }
-
-        .book-button {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 14px 28px;
-            background-color: #e74c3c;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-        .book-button:hover {
-            background-color: #c0392b;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
 </head>
 
 <body>
 
+    <!-- NAVIGATION -->
     <nav>
-        <h2>Brothers Auto Point</h2>
-        
+        <div class="brand">
+            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
+            <div class="brand-text">
+                <h2>TVS Gyaneshwor</h2>
+                <span>Brothers Auto Point Pvt. Ltd.</span>
+            </div>
+        </div>
+
         <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact</a>
+
             {% if user.is_authenticated %}
-                <span>Welcome, {{ user.username }}</span>
-                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <span class="welcome">Welcome, {{ user.username }}</span>
+                <a href="{% url 'dashboard' %}" class="nav-button">Dashboard</a>
                 <a href="{% url 'logout' %}">Logout</a>
             {% else %}
                 <a href="{% url 'login' %}">Login</a>
-                <a href="{% url 'register' %}">Register</a>
+                <a href="{% url 'register' %}" class="nav-button">Register</a>
             {% endif %}
         </div>
     </nav>
 
-    <section class="hero">
-        <h1>Motorcycle Service Management System</h1>
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="tag">WELCOME TO TVS GYANESHWOR</span>
+
+            <h1>
+                Your Motorcycle Deserves
+                <span>Better Care.</span>
+            </h1>
+
+            <p>
+                Make motorcycle servicing easier with Brothers Auto Point.
+                Book your service appointment online and keep track of
+                your motorcycle's service history in one place.
+            </p>
+
+            <div class="hero-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="primary-button">
+                        Go to Dashboard →
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="primary-button">
+                        Get Started →
+                    </a>
+                {% endif %}
+
+                <a href="#services" class="secondary-button">
+                    Explore Services
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section services" id="services">
+        <div class="section-heading reveal">
+            <span>What We Offer</span>
+            <h2>Our Services</h2>
+            <p>Care and maintenance for your motorcycle.</p>
+        </div>
+
+        <div class="service-grid">
+            <div class="service-card reveal">
+                <div class="service-icon">🔧</div>
+                <h3>General Servicing</h3>
+                <p>Regular motorcycle maintenance to help keep your bike in good condition.</p>
+            </div>
+
+            <div class="service-card reveal">
+                <div class="service-icon">🛢️</div>
+                <h3>Oil Change</h3>
+                <p>Engine oil replacement as part of regular motorcycle maintenance.</p>
+            </div>
+
+            <div class="service-card reveal">
+                <div class="service-icon">⚙️</div>
+                <h3>Repair & Maintenance</h3>
+                <p>Support for motorcycle repair and maintenance requirements.</p>
+            </div>
+
+            <div class="service-card reveal">
+                <div class="service-icon">🏍️</div>
+                <h3>Service History</h3>
+                <p>Keep track of your motorcycle's previous service records online.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+        <div class="about-logo reveal">
+            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
+        </div>
+
+        <div class="about-content reveal">
+            <span>About Us</span>
+            <h2>TVS Gyaneshwor</h2>
+
+            <p>
+                Welcome to Brothers Auto Point Pvt. Ltd., TVS Gyaneshwor,
+                Kathmandu.
+            </p>
+
+            <p>
+                Our motorcycle service management system makes it easier
+                for customers to book service appointments and access
+                their motorcycle service history.
+            </p>
+
+            <a href="#contact" class="primary-button">Contact Us</a>
+        </div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="section why-us">
+        <div class="section-heading reveal">
+            <span>Our Commitment</span>
+            <h2>Why Choose Us?</h2>
+            <p>A simpler way to manage your motorcycle servicing.</p>
+        </div>
+
+        <div class="why-grid">
+            <div class="why-card reveal">
+                <div class="service-icon">📅</div>
+                <h3>Easy Appointment Booking</h3>
+                <p>Request your motorcycle service appointment online.</p>
+            </div>
+
+            <div class="why-card reveal">
+                <div class="service-icon">📋</div>
+                <h3>Service Records</h3>
+                <p>Access your motorcycle's service history through your account.</p>
+            </div>
+
+            <div class="why-card reveal">
+                <div class="service-icon">💻</div>
+                <h3>Convenient System</h3>
+                <p>Manage your service-related information in one place.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+
+        <h2>Get in Touch With Us</h2>
 
         <p>
-            Book your motorcycle service appointment online
-            and keep track of your service history.
+            Have questions about motorcycle servicing?
+            We are here to help.
         </p>
 
-        <a href="#" class="book-button">Book Appointment</a>
+        <div class="contact-grid">
+
+            <div class="contact-card">
+                <div class="contact-icon">📞</div>
+                <h3>Phone Number</h3>
+                <p>9801234567</p>
+                <a href="tel:9801234567">Call Us</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon">✉️</div>
+                <h3>Email Address</h3>
+                <p>tvsgyaneshwor@example.com</p>
+                <a href="mailto:tvsgyaneshwor@example.com">Send Email</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon">📍</div>
+                <h3>Our Location</h3>
+                <p>Gyaneshwor, Kathmandu, Nepal</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=Gyaneshwor+Kathmandu"
+                target="_blank">View Location</a>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon">💬</div>
+                <h3>WhatsApp</h3>
+                <p>9801234567</p>
+                <a href="https://wa.me/9779801234567"
+                target="_blank">Chat With Us</a>
+            </div>
+
+        </div>
+
+        <div class="social-links">
+            <h3>Follow Us</h3>
+            <a href="https://facebook.com/tvsgyaneshwor.demo"
+            target="_blank">Facebook</a>
+
+            <a href="https://instagram.com/tvsgyaneshwor.demo"
+            target="_blank">Instagram</a>
+        </div>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="primary-button">
+                Visit Dashboard
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="primary-button">
+                Login to Get Started
+            </a>
+        {% endif %}
+
     </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 Brothers Auto Point Pvt. Ltd. | TVS Gyaneshwor</p>
+        <p>Motorcycle Service Management System</p>
+    </footer>
+
+    <!-- SCROLL ANIMATION -->
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        document.querySelectorAll('.reveal').forEach(element => {
+            observer.observe(element);
+        });
+    </script>
 
 </body>
 </html>
-

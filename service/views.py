@@ -28,12 +28,7 @@ def register(request):
             customer.user = user
             customer.save()
 
-            return render(
-                request,
-                'service/register.html',
-                {'form': CustomerRegistrationForm(),
-                 'success': True}
-            )
+            return redirect('login')
 
     else:
         form = CustomerRegistrationForm()
@@ -43,6 +38,7 @@ def register(request):
         'service/register.html',
         {'form': form}
     )
+
 
 
 def customer_login(request):
@@ -77,12 +73,15 @@ def customer_logout(request):
 
 @login_required(login_url='login')
 def customer_dashboard(request):
+
+    if request.user.is_staff:
+        return render(request, 'service/admin_dashboard.html')
+
     customer = Customer.objects.filter(user=request.user).first()
 
     return render(request, 'service/dashboard.html', {
         'customer': customer
     })
-
 
 @login_required(login_url='login')
 def my_motorcycles(request):

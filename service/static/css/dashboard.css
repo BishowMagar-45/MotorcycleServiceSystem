@@ -1,0 +1,287 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Barlow', Arial, sans-serif;
+    background: #eef3fa;
+    color: #172b4d;
+}
+
+/* NAVBAR */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 7%;
+    background: white;
+    box-shadow: 0 3px 15px rgba(23, 43, 77, 0.07);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand img {
+    width: 100px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.brand-text h2 {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.brand-text span {
+    font-size: 12px;
+    color: #718096;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: #172b4d;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #0866ff;
+}
+
+.logout {
+    background: #0866ff;
+    color: white !important;
+    padding: 11px 20px;
+    border-radius: 8px;
+}
+
+.logout:hover {
+    background: #0754d1;
+}
+
+/* WELCOME SECTION */
+.welcome {
+    margin: 35px 7%;
+    padding: 45px;
+    border-radius: 18px;
+    color: white;
+    background: linear-gradient(120deg, #172b4d, #0866ff);
+    animation: slideUp 0.8s ease;
+}
+
+.welcome span {
+    font-size: 14px;
+    color: #dbe8ff;
+    font-weight: 600;
+}
+
+.welcome h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.welcome p {
+    color: #e0eaff;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* MAIN CONTAINER */
+.container {
+    padding: 10px 7% 60px;
+}
+
+.section-title {
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+.section-title p {
+    color: #718096;
+}
+
+/* PROFILE */
+.profile {
+    background: white;
+    padding: 28px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+    border: 1px solid #e4ebf4;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.04);
+}
+
+.profile h2 {
+    font-size: 21px;
+    margin-bottom: 22px;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.detail {
+    padding: 15px;
+    background: #f7f9fc;
+    border-radius: 9px;
+}
+
+.detail strong {
+    display: block;
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 6px;
+}
+
+.detail p {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* DASHBOARD CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 28px;
+    border-radius: 15px;
+    border: 1px solid #e4ebf4;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.04);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(23, 43, 77, 0.09);
+    border-color: #b7d0ff;
+}
+
+.card-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eaf2ff;
+    color: #0866ff;
+    border-radius: 12px;
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #718096;
+    line-height: 1.7;
+    font-size: 14px;
+    min-height: 48px;
+}
+
+.card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.card a {
+    display: inline-block;
+    color: #0866ff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.card a:hover {
+    color: #0754d1;
+    text-decoration: underline;
+}
+
+/* FOOTER */
+footer {
+    background: #101b2d;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 22px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* ANIMATION */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 850px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    nav {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .nav-links {
+        gap: 18px;
+    }
+
+    .welcome {
+        margin: 25px 5%;
+        padding: 30px 22px;
+    }
+
+    .welcome h1 {
+        font-size: 34px;
+    }
+
+    .container {
+        padding: 10px 5% 40px;
+    }
+
+    .profile-details,
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .profile {
+        padding: 22px;
+    }
+}

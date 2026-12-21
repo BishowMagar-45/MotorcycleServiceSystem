@@ -1,184 +1,155 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service History</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <title>Service History | TVS Gyaneshwor</title>
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f5f7;
-        }
-
-        nav {
-            background: #1f2937;
-            color: white;
-            padding: 18px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        .container {
-            width: 85%;
-            max-width: 1000px;
-            margin: 40px auto;
-        }
-
-        h1 {
-            color: #1f2937;
-        }
-
-        .service-card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .service-card h2 {
-            margin-top: 0;
-            color: #1f2937;
-        }
-
-        .details {
-            line-height: 1.8;
-            color: #444;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .in_progress {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .empty {
-            background: white;
-            padding: 30px;
-            text-align: center;
-            border-radius: 10px;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #dc2626;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/service_history.css' %}">
 </head>
 
 <body>
 
-<nav>
-    <h2>Brothers Auto Point</h2>
+    <!-- NAVBAR -->
+    <nav>
 
-    <div>
-        <a href="{% url 'dashboard' %}">Dashboard</a>
-        <a href="{% url 'logout' %}">Logout</a>
-    </div>
-</nav>
+        <div class="brand">
+            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
 
-<div class="container">
+            <div class="brand-text">
+                <h2>TVS Gyaneshwor</h2>
+                <span>Brothers Auto Point Pvt. Ltd.</span>
+            </div>
+        </div>
 
-    <h1>My Service History</h1>
-    <p>View your motorcycle's previous servicing records.</p>
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}" class="logout">Logout</a>
+        </div>
 
-    {% for record in records %}
+    </nav>
 
-        <div class="service-card">
+    <!-- PAGE HEADER -->
+    <section class="page-header">
 
-            <h2>{{ record.motorcycle.brand }} {{ record.motorcycle.model }}</h2>
+        <span>CUSTOMER SERVICES</span>
 
-            <div class="details">
+        <h1>My Service History 📋</h1>
 
-                <p><strong>Registration Number:</strong>
-                    {{ record.motorcycle.registration_number }}
-                </p>
+        <p>
+            Keep track of your motorcycle servicing records,
+            service costs and maintenance details.
+        </p>
 
-                <p><strong>Service Type:</strong>
-                    {{ record.service_type }}
-                </p>
+    </section>
 
-                <p><strong>Service Date:</strong>
-                    {{ record.created_at|date:"d M Y" }}
-                </p>
+    <!-- MAIN CONTENT -->
+    <div class="container">
 
-                <p><strong>Problem Found:</strong>
-                    {{ record.problem_found|default:"Not recorded" }}
-                </p>
+        <div class="section-heading">
+            <h2>Previous Service Records</h2>
+            <p>View the details of your motorcycle services below.</p>
+        </div>
 
-                <p><strong>Work Performed:</strong>
-                    {{ record.work_performed|default:"Not recorded" }}
-                </p>
+        {% for record in records %}
 
-                <p><strong>Service Cost:</strong>
-                    Rs. {{ record.service_cost }}
-                </p>
+            <div class="service-card">
 
-                <p>
-                    <strong>Estimated Time:</strong>
-                    {{ record.estimated_time|default:"Not specified" }}
-                </p>
-                
-                <p>
-                    <strong>Status:</strong>
+                <!-- CARD HEADER -->
+                <div class="card-header">
+
+                    <div class="bike-info">
+
+                        <div class="bike-icon">🏍️</div>
+
+                        <div>
+                            <h2>
+                                {{ record.motorcycle.brand }}
+                                {{ record.motorcycle.model }}
+                            </h2>
+
+                            <p>
+                                {{ record.motorcycle.registration_number }}
+                            </p>
+                        </div>
+
+                    </div>
 
                     <span class="status {{ record.status }}">
                         {{ record.get_status_display }}
                     </span>
+
+                </div>
+
+                <!-- SERVICE DETAILS -->
+                <div class="details">
+
+                    <div class="detail">
+                        <strong>SERVICE TYPE</strong>
+                        <p>{{ record.service_type }}</p>
+                    </div>
+
+                    <div class="detail">
+                        <strong>SERVICE DATE</strong>
+                        <p>{{ record.created_at|date:"d M Y" }}</p>
+                    </div>
+
+                    <div class="detail">
+                        <strong>PROBLEM FOUND</strong>
+                        <p>{{ record.problem_found|default:"Not recorded" }}</p>
+                    </div>
+
+                    <div class="detail">
+                        <strong>WORK PERFORMED</strong>
+                        <p>{{ record.work_performed|default:"Not recorded" }}</p>
+                    </div>
+
+                    <div class="detail">
+                        <strong>SERVICE COST</strong>
+                        <p>Rs. {{ record.service_cost }}</p>
+                    </div>
+
+                    <div class="detail">
+                        <strong>ESTIMATED TIME</strong>
+                        <p>{{ record.estimated_time|default:"Not specified" }}</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <!-- EMPTY STATE -->
+            <div class="empty">
+
+                <div class="empty-icon">📋</div>
+
+                <h3>No Service History Found</h3>
+
+                <p>
+                    Your previous motorcycle servicing records
+                    will appear here once service records are added.
                 </p>
 
             </div>
 
-        </div>
+        {% endfor %}
 
-    {% empty %}
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
 
-        <div class="empty">
-            <h3>No Service History Found</h3>
-            <p>Your previous servicing records will appear here.</p>
-        </div>
+    </div>
 
-    {% endfor %}
-
-    <a href="{% url 'dashboard' %}" class="back-link">
-        ← Back to Dashboard
-    </a>
-
-</div>
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 Brothers Auto Point Pvt. Ltd. | TVS Gyaneshwor</p>
+        <p>Motorcycle Service Management System</p>
+    </footer>
 
 </body>
 </html>

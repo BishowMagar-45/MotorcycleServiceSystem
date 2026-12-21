@@ -1,0 +1,35 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="welcome">
+    <h1>Welcome, Admin!</h1>
+    <p>Manage your motorcycle servicing system from here.</p>
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Appointments</h3>
+        <p>--</p>
+    </div>
+
+    <div class="card">
+        <h3>Service Records</h3>
+        <p>--</p>
+    </div>
+
+    <div class="card">
+        <h3>Customers</h3>
+        <p>--</p>
+    </div>
+
+</div>
+
+{% endblock %}

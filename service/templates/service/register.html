@@ -1,4 +1,4 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,90 +7,97 @@
 
     <title>Customer Registration</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            margin: 0;
-            padding: 40px 15px;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 
-        .container {
-            max-width: 450px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            text-align: center;
-            color: #17202a;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 16px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            background-color: #e74c3c;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #c0392b;
-        }
-
-        .error {
-            color: red;
-            font-size: 14px;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
 </head>
 
 <body>
 
-<div class="container">
+<main class="container">
 
-    <h2>Create Customer Account</h2>
+    <!-- Left Hero Section -->
 
-    {% if success %}
-        <p style="color: green;">
-            Registration successful! You can now log in.
+    <section class="hero">
+
+        <div class="logo">
+            <img src="{% static 'images/tvs-logo.jpg' %}"
+                alt="TVS Logo">
+        </div>
+
+        <div class="hero-content">
+
+            <h1>Welcome to TVS Gyaneshwor</h1>
+
+            <p>
+                Your trusted destination for TVS motorcycle
+                servicing, maintenance and genuine spare parts.
+                Keep your ride road-ready with our service team.
+            </p>
+
+            <p class="showroom-name">
+                Brothers Auto Point Pvt. Ltd.
+                <br>
+                Gyaneshwor, Kathmandu
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Right Registration Form -->
+
+    <section class="panel">
+
+        <h2>Create your account</h2>
+
+        <p class="subtitle">
+            Fill in your details to get started.
         </p>
-    {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
+        {% if success %}
+            <p class="success" role="status">
+                Registration successful! You can now log in.
+            </p>
+        {% endif %}
 
-        {{ form.non_field_errors }}
+        <form method="POST">
 
-        {% for field in form %}
-            <label>{{ field.label }}</label>
+            {% csrf_token %}
 
-            {{ field }}
+            {{ form.non_field_errors }}
 
-            {% for error in field.errors %}
-                <p class="error">{{ error }}</p>
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
             {% endfor %}
-        {% endfor %}
 
-        <button type="submit">Register</button>
+            {% for field in form.visible_fields %}
 
-    </form>
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
 
-</div>
+                {{ field }}
+
+                {% if field.help_text %}
+                    <div class="help">
+                        {{ field.help_text|safe }}
+                    </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+
+            {% endfor %}
+
+            <button type="submit">Create account</button>
+
+        </form>
+
+    </section>
+
+</main>
 
 </body>
 </html>

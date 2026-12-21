@@ -1,0 +1,151 @@
+
+/* ==============================
+   ADD SERVICE RECORD PAGE
+============================== */
+
+.container {
+    width: 100%;
+}
+
+/* Page Heading */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.page-heading h1 {
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Form Card */
+
+.form-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    transition: 0.2s;
+    max-width: 900px;
+}
+
+.form-card:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* Form Layout */
+
+.form-card form p {
+    margin-bottom: 20px;
+}
+
+/* Form Labels */
+
+.form-card label {
+    display: block;
+    color: #475569;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* Input Fields */
+
+.form-card input,
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.form-card textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Error Messages */
+
+.form-card .errorlist {
+    color: #dc2626;
+    font-size: 13px;
+    margin-bottom: 8px;
+    padding-left: 18px;
+}
+
+/* Save Button */
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.save-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Back Link */
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.back-link:hover {
+    color: #1d4ed8;
+}
+
+/* Responsive Design */
+
+@media (max-width: 700px) {
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .form-card {
+        padding: 18px;
+    }
+
+    .save-btn {
+        width: 100%;
+    }
+}

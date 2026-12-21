@@ -1,0 +1,235 @@
+
+/* ==============================
+   ADMIN APPOINTMENTS PAGE
+============================== */
+
+.container {
+    width: 100%;
+}
+
+/* Page Heading */
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    color: #172554;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Appointment Card */
+
+.appointment-card {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 22px;
+    border-radius: 13px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    transition: 0.25s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Card Header */
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.card-header h2 {
+    color: #172554;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Status Badges */
+
+.status {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.confirmed {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Appointment Details */
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 22px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.detail-item strong {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.detail-item span {
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Customer Problem */
+
+.detail-item.problem {
+    grid-column: 1 / -1;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 9px;
+    border-left: 4px solid #2563eb;
+}
+
+/* Action Buttons */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.actions form {
+    margin: 0;
+}
+
+.actions button {
+    padding: 11px 19px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.confirm-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.confirm-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.cancel-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.cancel-btn:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Empty Appointments */
+
+.empty {
+    background: #ffffff;
+    padding: 55px 20px;
+    text-align: center;
+    border-radius: 13px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.empty h3 {
+    color: #172554;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.empty p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 700px) {
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .appointment-card {
+        padding: 18px;
+    }
+
+    .details {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .detail-item.problem {
+        grid-column: auto;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions form {
+        width: 100%;
+    }
+
+    .actions button {
+        width: 100%;
+    }
+}

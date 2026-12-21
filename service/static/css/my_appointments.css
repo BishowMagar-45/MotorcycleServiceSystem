@@ -1,0 +1,348 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Barlow', Arial, sans-serif;
+    background: #eef3fa;
+    color: #172b4d;
+    min-height: 100vh;
+}
+
+/* Navbar */
+nav {
+    background: #ffffff;
+    padding: 15px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(23, 43, 77, 0.06);
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand img {
+    width: 100px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.brand-text h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: #172b4d;
+}
+
+.brand-text span {
+    font-size: 12px;
+    color: #718096;
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: #172b4d;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #0866ff;
+}
+
+/* Page Header */
+.page-header {
+    background: linear-gradient(120deg, #172b4d, #0866ff);
+    color: white;
+    padding: 42px 6%;
+}
+
+.page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #e0eaff;
+    font-size: 15px;
+}
+
+/* Main Content */
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 25px;
+    animation: slideUp 0.6s ease;
+}
+
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.top-actions h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 27px;
+}
+
+.book-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background: linear-gradient(120deg, #0866ff, #0754d1);
+    color: white;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.book-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(8, 102, 255, 0.2);
+}
+
+/* Appointment Card */
+.appointment-card {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    border: 1px solid #e4ebf4;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.05);
+    transition: 0.3s;
+}
+
+.appointment-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(23, 43, 77, 0.09);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e4ebf4;
+}
+
+.bike-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.bike-icon {
+    width: 48px;
+    height: 48px;
+    background: #eaf2ff;
+    color: #0866ff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.bike-info h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    color: #172b4d;
+    margin-bottom: 3px;
+}
+
+.registration {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* Status Badges */
+.status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.pending {
+    background: #fff4d6;
+    color: #a66b00;
+}
+
+.confirmed {
+    background: #e4f8f1;
+    color: #13845f;
+}
+
+.cancelled {
+    background: #ffe9e8;
+    color: #d93025;
+}
+
+.completed {
+    background: #eaf2ff;
+    color: #0866ff;
+}
+
+/* Appointment Details */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    padding-top: 22px;
+}
+
+.detail-item {
+    min-width: 0;
+}
+
+.detail-item strong {
+    display: block;
+    color: #718096;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.detail-item p {
+    color: #172b4d;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.problem-item {
+    grid-column: 1 / -1;
+}
+
+/* Empty State */
+.empty-state {
+    background: #ffffff;
+    text-align: center;
+    padding: 55px 25px;
+    border-radius: 15px;
+    border: 1px solid #e4ebf4;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.05);
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #718096;
+    margin-bottom: 20px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 30px;
+    color: #0866ff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Footer */
+footer {
+    background: #101b2d;
+    color: #aab6c8;
+    text-align: center;
+    padding: 20px;
+    margin-top: 55px;
+    font-size: 13px;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 15px 5%;
+    }
+
+    .brand img {
+        width: 75px;
+    }
+
+    .brand-text h2 {
+        font-size: 21px;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .page-header {
+        padding: 30px 5%;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+    .container {
+        padding: 0 15px;
+    }
+
+    .appointment-card {
+        padding: 18px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .problem-item {
+        grid-column: auto;
+    }
+
+    .top-actions {
+        align-items: flex-start;
+    }
+}

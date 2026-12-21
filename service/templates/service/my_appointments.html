@@ -1,147 +1,122 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Appointments</title>
+    <title>My Appointments | TVS Gyaneshwor</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/my_appointments.css' %}">
 
-        nav {
-            background-color: #17202a;
-            color: white;
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        nav h2 {
-            margin: 0;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-
-        .container {
-            padding: 40px;
-        }
-
-        .appointment-card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .appointment-card h3 {
-            color: #17202a;
-        }
-
-        .status {
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .pending {
-            color: #d68910;
-        }
-
-        .confirmed {
-            color: #16a085;
-        }
-
-        .cancelled {
-            color: #e74c3c;
-        }
-
-        .completed {
-            color: #2980b9;
-        }
-
-        .book-button {
-            display: inline-block;
-            padding: 12px 20px;
-            background: #e74c3c;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-bottom: 25px;
-        }
-    </style>
 </head>
 
 <body>
 
     <nav>
-        <h2>Brothers Auto Point</h2>
+        <div class="brand">
+            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
 
-        <div>
+            <div class="brand-text">
+                <h2>TVS Gyaneshwor</h2>
+                <span>Brothers Auto Point Pvt. Ltd.</span>
+            </div>
+        </div>
+
+        <div class="nav-links">
             <a href="{% url 'dashboard' %}">Dashboard</a>
             <a href="{% url 'logout' %}">Logout</a>
         </div>
     </nav>
 
+    <section class="page-header">
+        <h1>My Appointments</h1>
+        <p>View and keep track of your motorcycle service appointments.</p>
+    </section>
+
     <div class="container">
 
-        <h1>My Appointments</h1>
+        <div class="top-actions">
+            <h2>Your Booking Details</h2>
 
-        <a href="{% url 'book_appointment' %}" class="book-button">
-            + Book New Appointment
-        </a>
+            <a href="{% url 'book_appointment' %}" class="book-button">
+                + Book New Appointment
+            </a>
+        </div>
 
         {% for appointment in appointments %}
 
             <div class="appointment-card">
 
-                <h3>{{ appointment.motorcycle.brand }}
-                    {{ appointment.motorcycle.model }}</h3>
+                <div class="card-top">
 
-                <p>
-                    <strong>Registration Number:</strong>
-                    {{ appointment.motorcycle.registration_number }}
-                </p>
+                    <div class="bike-info">
+                        <div class="bike-icon">🏍</div>
 
-                <p>
-                    <strong>Date:</strong>
-                    {{ appointment.appointment_date }}
-                </p>
+                        <div>
+                            <h3>
+                                {{ appointment.motorcycle.brand }}
+                                {{ appointment.motorcycle.model }}
+                            </h3>
 
-                <p>
-                    <strong>Time:</strong>
-                    {{ appointment.appointment_time }}
-                </p>
+                            <p class="registration">
+                                {{ appointment.motorcycle.registration_number }}
+                            </p>
+                        </div>
+                    </div>
 
-                <p>
-                    <strong>Problem:</strong>
-                    {{ appointment.problem_description }}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
                     <span class="status {{ appointment.status }}">
                         {{ appointment.get_status_display }}
                     </span>
-                </p>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-item">
+                        <strong>Appointment Date</strong>
+                        <p>{{ appointment.appointment_date }}</p>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Appointment Time</strong>
+                        <p>{{ appointment.appointment_time }}</p>
+                    </div>
+
+                    <div class="detail-item problem-item">
+                        <strong>Problem Description</strong>
+                        <p>{{ appointment.problem_description }}</p>
+                    </div>
+
+                </div>
 
             </div>
 
         {% empty %}
 
-            <p>You have not booked any appointments yet.</p>
+            <div class="empty-state">
+                <div class="empty-icon">📅</div>
+
+                <h3>No Appointments Yet</h3>
+
+                <p>You have not booked any service appointments yet.</p>
+
+                <a href="{% url 'book_appointment' %}" class="book-button">
+                    Book Your First Appointment
+                </a>
+            </div>
 
         {% endfor %}
 
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
     </div>
+
+    <footer>
+        © 2026 TVS Gyaneshwor | Brothers Auto Point Pvt. Ltd.
+    </footer>
 
 </body>
 </html>
