@@ -1,4 +1,3 @@
-
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
@@ -10,39 +9,234 @@
 
 {% block content %}
 
-<div class="container">
+<div class="asr-page">
 
-    <!-- Page Heading -->
-    <div class="page-heading">
-
+    <!-- PAGE HEADING -->
+    <div class="asr-heading">
         <div>
+            <span class="asr-eyebrow">SERVICE MANAGEMENT</span>
             <h1>Add Service Record</h1>
-            <p>Enter the motorcycle servicing details below.</p>
+            <p>Create a new motorcycle servicing record.</p>
         </div>
 
+        <a href="{% url 'admin_service_records' %}" class="asr-back-top">
+            <span>&larr;</span> Back to Records
+        </a>
     </div>
 
-    <!-- Service Record Form -->
-    <div class="form-card">
+    <form method="POST" class="asr-form">
+        {% csrf_token %}
 
-        <form method="POST">
+        {% if form.non_field_errors %}
+            <div class="asr-error-box">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
 
-            {% csrf_token %}
+        <!-- SERVICE SOURCE -->
+        <section class="asr-card">
 
-            {{ form.as_p }}
+            <div class="asr-section-heading">
+                <div class="asr-icon">01</div>
+                <div>
+                    <h2>Service Source</h2>
+                    <p>Choose how the customer arrived for servicing.</p>
+                </div>
+            </div>
 
-            <button type="submit" class="save-btn">
+            <div class="asr-source-control">
+                <label for="{{ form.service_mode.id_for_label }}">
+                    {{ form.service_mode.label }}
+                    <span class="asr-required">*</span>
+                </label>
+
+                {{ form.service_mode }}
+                {{ form.service_mode.errors }}
+
+                <small>Select appointment-based servicing or a walk-in customer.</small>
+            </div>
+
+        </section>
+
+        <!-- APPOINTMENT SECTION -->
+        <section class="asr-card" id="appointment-section">
+
+            <div class="asr-section-heading">
+                <div class="asr-icon">02</div>
+                <div>
+                    <h2>Appointment Details</h2>
+                    <p>Select the customer's confirmed appointment.</p>
+                </div>
+            </div>
+
+            <div class="asr-info">
+                <span class="asr-info-icon">i</span>
+                <p>
+                    Customer and motorcycle information will be retrieved
+                    automatically from the selected appointment.
+                </p>
+            </div>
+
+            <div class="asr-field">
+                <label for="{{ form.appointment.id_for_label }}">
+                    {{ form.appointment.label }}
+                    <span class="asr-required">*</span>
+                </label>
+
+                {{ form.appointment }}
+                {{ form.appointment.errors }}
+            </div>
+
+        </section>
+
+        <!-- WALK-IN SECTION -->
+        <section class="asr-card" id="walkin-section">
+
+            <div class="asr-section-heading">
+                <div class="asr-icon">02</div>
+                <div>
+                    <h2>Walk-in Customer Details</h2>
+                    <p>Enter the customer's information manually.</p>
+                </div>
+            </div>
+
+            <div class="asr-subheading">
+                <span class="asr-subheading-icon">01</span>
+                <h3>Customer Information</h3>
+            </div>
+
+            <div class="asr-grid">
+
+                <div class="asr-field">
+                    <label for="{{ form.walkin_customer_name.id_for_label }}">
+                        Customer Name <span class="asr-required">*</span>
+                    </label>
+                    {{ form.walkin_customer_name }}
+                    {{ form.walkin_customer_name.errors }}
+                </div>
+
+                <div class="asr-field">
+                    <label for="{{ form.walkin_customer_phone.id_for_label }}">
+                        Customer Phone <span class="asr-required">*</span>
+                    </label>
+                    {{ form.walkin_customer_phone }}
+                    {{ form.walkin_customer_phone.errors }}
+                </div>
+
+            </div>
+
+            <div class="asr-subheading asr-motorcycle-heading">
+                <span class="asr-subheading-icon">02</span>
+                <h3>Motorcycle Information</h3>
+            </div>
+
+            <div class="asr-grid">
+
+                <div class="asr-field asr-full">
+                    <label for="{{ form.walkin_registration_number.id_for_label }}">
+                        Registration Number <span class="asr-required">*</span>
+                    </label>
+                    {{ form.walkin_registration_number }}
+                    {{ form.walkin_registration_number.errors }}
+                </div>
+
+                <div class="asr-field">
+                    <label for="{{ form.walkin_brand.id_for_label }}">
+                        Motorcycle Brand <span class="asr-required">*</span>
+                    </label>
+                    {{ form.walkin_brand }}
+                    {{ form.walkin_brand.errors }}
+                </div>
+
+                <div class="asr-field">
+                    <label for="{{ form.walkin_model.id_for_label }}">
+                        Motorcycle Model <span class="asr-required">*</span>
+                    </label>
+                    {{ form.walkin_model }}
+                    {{ form.walkin_model.errors }}
+                </div>
+
+            </div>
+
+            <div class="asr-note">
+                <span>Note:</span>
+                Walk-in customer and motorcycle details are stored only
+                in this service record. They will not create permanent
+                Customer or Motorcycle records.
+            </div>
+
+        </section>
+
+        <!-- ESTIMATED SERVICE TIME -->
+        <section class="asr-card">
+
+            <div class="asr-section-heading">
+                <div class="asr-icon">03</div>
+                <div>
+                    <h2>Estimated Service Time</h2>
+                    <p>Enter the estimated time required to complete the service.</p>
+                </div>
+            </div>
+
+            <div class="asr-grid">
+
+                <div class="asr-field asr-full">
+                    <label for="{{ form.estimated_time.id_for_label }}">
+                        Estimated Time
+                    </label>
+
+                    {{ form.estimated_time }}
+                    {{ form.estimated_time.errors }}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FORM ACTIONS -->
+        <div class="asr-actions">
+
+            <a href="{% url 'admin_service_records' %}" class="asr-cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="asr-save-btn">
                 Save Service Record
+                <span>&rarr;</span>
             </button>
 
-        </form>
+        </div>
 
-        <a href="{% url 'admin_service_records' %}" class="back-link">
-            ← Back to Service Records
-        </a>
-
-    </div>
+    </form>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const serviceMode = document.getElementById('id_service_mode');
+    const appointmentSection = document.getElementById('appointment-section');
+    const walkinSection = document.getElementById('walkin-section');
+
+    function toggleServiceFields() {
+
+        if (!serviceMode) return;
+
+        if (serviceMode.value === 'appointment') {
+            appointmentSection.style.display = 'block';
+            walkinSection.style.display = 'none';
+        } else {
+            appointmentSection.style.display = 'none';
+            walkinSection.style.display = 'block';
+        }
+    }
+
+    serviceMode.addEventListener('change', toggleServiceFields);
+
+    toggleServiceFields();
+
+});
+</script>
 
 {% endblock %}

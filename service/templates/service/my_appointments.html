@@ -1,19 +1,23 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>My Appointments | TVS Gyaneshwor</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/my_appointments.css' %}">
 
+    <link rel="stylesheet" href="{% static 'css/my_appointments.css' %}">
 </head>
 
 <body>
 
+    <!-- NAVBAR -->
     <nav>
+
         <div class="brand">
             <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
 
@@ -27,33 +31,42 @@
             <a href="{% url 'dashboard' %}">Dashboard</a>
             <a href="{% url 'logout' %}">Logout</a>
         </div>
+
     </nav>
 
+    <!-- PAGE HEADER -->
     <section class="page-header">
         <h1>My Appointments</h1>
         <p>View and keep track of your motorcycle service appointments.</p>
     </section>
 
+    <!-- MAIN CONTENT -->
     <div class="container">
 
         <div class="top-actions">
+
             <h2>Your Booking Details</h2>
 
             <a href="{% url 'book_appointment' %}" class="book-button">
                 + Book New Appointment
             </a>
+
         </div>
 
         {% for appointment in appointments %}
 
-            <div class="appointment-card">
+            <details class="appointment-dropdown">
 
-                <div class="card-top">
+                <!-- COLLAPSED APPOINTMENT HEADER -->
+                <summary class="appointment-summary">
 
+                    <!-- MOTORCYCLE DETAILS -->
                     <div class="bike-info">
+
                         <div class="bike-icon">🏍</div>
 
-                        <div>
+                        <div class="bike-text">
+
                             <h3>
                                 {{ appointment.motorcycle.brand }}
                                 {{ appointment.motorcycle.model }}
@@ -62,48 +75,185 @@
                             <p class="registration">
                                 {{ appointment.motorcycle.registration_number }}
                             </p>
+
                         </div>
+
                     </div>
 
-                    <span class="status {{ appointment.status }}">
-                        {{ appointment.get_status_display }}
-                    </span>
+                    <!-- APPOINTMENT DATE -->
+                    <div class="summary-detail">
+
+                        <strong>APPOINTMENT DATE</strong>
+
+                        <p>
+                            {{ appointment.appointment_date|date:"d M Y" }}
+                        </p>
+
+                    </div>
+
+                    <!-- APPOINTMENT TIME -->
+                    <div class="summary-detail">
+
+                        <strong>APPOINTMENT TIME</strong>
+
+                        <p>
+                            {{ appointment.appointment_time|time:"h:i A" }}
+                        </p>
+
+                    </div>
+
+                    <!-- STATUS AND ARROW -->
+                    <div class="summary-right">
+
+                        <span class="status {{ appointment.display_status_class }}">
+                            {{ appointment.display_status }}
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </div>
+
+                </summary>
+
+                <!-- EXPANDED APPOINTMENT DETAILS -->
+                <div class="appointment-content">
+
+                    <div class="content-heading">
+
+                        <h3>Appointment Details</h3>
+
+                        <span class="details-label">
+                            Booking Information
+                        </span>
+
+                    </div>
+
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+
+                            <strong>MOTORCYCLE</strong>
+
+                            <p>
+                                {{ appointment.motorcycle.brand }}
+                                {{ appointment.motorcycle.model }}
+                            </p>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>REGISTRATION NUMBER</strong>
+
+                            <p>
+                                {{ appointment.motorcycle.registration_number }}
+                            </p>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>APPOINTMENT DATE</strong>
+
+                            <p>
+                                {{ appointment.appointment_date|date:"d M Y" }}
+                            </p>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>APPOINTMENT TIME</strong>
+
+                            <p>
+                                {{ appointment.appointment_time|time:"h:i A" }}
+                            </p>
+
+                        </div>
+
+                        <div class="detail-item problem-item">
+
+                            <strong>PROBLEM DESCRIPTION</strong>
+
+                            <p>
+                                {{ appointment.problem_description }}
+                            </p>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>APPOINTMENT STATUS</strong>
+
+                            <p>
+                                {{ appointment.display_status }}
+                            </p>
+
+                        </div>
+
+                        {% if appointment.service_record_for_display %}
+
+                            {% if appointment.display_status == 'In Progress' %}
+
+                                <div class="detail-item estimated-time">
+
+                                    <strong>ESTIMATED SERVICE TIME</strong>
+
+                                    <p>
+                                        {{ appointment.service_record_for_display.estimated_time|default:"Not specified" }}
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- CANCELLATION ACTION -->
+                    {% if appointment.can_cancel %}
+
+                        <div class="appointment-actions">
+
+                            <form method="POST"
+                                action="{% url 'cancel_appointment' appointment.id %}"
+                                onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="cancel-button">
+                                    <span>✕</span>
+                                    Cancel Appointment
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
 
                 </div>
 
-                <div class="details-grid">
-
-                    <div class="detail-item">
-                        <strong>Appointment Date</strong>
-                        <p>{{ appointment.appointment_date }}</p>
-                    </div>
-
-                    <div class="detail-item">
-                        <strong>Appointment Time</strong>
-                        <p>{{ appointment.appointment_time }}</p>
-                    </div>
-
-                    <div class="detail-item problem-item">
-                        <strong>Problem Description</strong>
-                        <p>{{ appointment.problem_description }}</p>
-                    </div>
-
-                </div>
-
-            </div>
+            </details>
 
         {% empty %}
 
+            <!-- EMPTY STATE -->
             <div class="empty-state">
+
                 <div class="empty-icon">📅</div>
 
                 <h3>No Appointments Yet</h3>
 
-                <p>You have not booked any service appointments yet.</p>
+                <p>
+                    You have not booked any service appointments yet.
+                </p>
 
                 <a href="{% url 'book_appointment' %}" class="book-button">
                     Book Your First Appointment
                 </a>
+
             </div>
 
         {% endfor %}
@@ -114,6 +264,7 @@
 
     </div>
 
+    <!-- FOOTER -->
     <footer>
         © 2026 TVS Gyaneshwor | Brothers Auto Point Pvt. Ltd.
     </footer>

@@ -1,11 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Admin Panel{% endblock %}</title>
 
     {% load static %}
+
     <link rel="stylesheet" href="{% static 'css/base_admin.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
@@ -18,10 +21,25 @@
             Brothers Auto Point
         </a>
 
-        <a href="{% url 'dashboard' %}">Dashboard</a>
-        <a href="{% url 'admin_appointments' %}">Appointments</a>
-        <a href="{% url 'admin_service_records' %}">Service Records</a>
-        <a href="{% url 'logout' %}">Logout</a>
+        <a href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'admin_appointments' %}">
+            Appointments
+        </a>
+
+        <a href="{% url 'admin_service_records' %}">
+            Current Service Records
+        </a>
+
+        <a href="{% url 'admin_service_record_history' %}">
+            Service Record History
+        </a>
+
+        <a href="{% url 'logout' %}">
+            Logout
+        </a>
 
     </div>
 

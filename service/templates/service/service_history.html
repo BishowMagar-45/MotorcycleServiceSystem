@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -51,75 +52,130 @@
 
         <div class="section-heading">
             <h2>Previous Service Records</h2>
-            <p>View the details of your motorcycle services below.</p>
+            <p>
+                Select a service record to view its complete details.
+                Your latest servicing appears first.
+            </p>
         </div>
 
         {% for record in records %}
 
-            <div class="service-card">
+            <details class="history-dropdown">
 
-                <!-- CARD HEADER -->
-                <div class="card-header">
+                <!-- COLLAPSED HEADER -->
+                <summary class="history-summary">
 
-                    <div class="bike-info">
+                    <div class="summary-bike">
 
                         <div class="bike-icon">🏍️</div>
 
-                        <div>
-                            <h2>
+                        <div class="summary-info">
+
+                            <h3>
                                 {{ record.motorcycle.brand }}
                                 {{ record.motorcycle.model }}
-                            </h2>
+                            </h3>
 
+                            <p>
+                                {{ record.motorcycle.registration_number }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="summary-service">
+
+                        <div>
+                            <strong>SERVICE DATE</strong>
+                            <p>{{ record.service_date|date:"d M Y" }}</p>
+                        </div>
+
+                        <div>
+                            <strong>SERVICE TYPE</strong>
+                            <p>{{ record.service_type }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-right">
+
+                        <span class="status completed">
+                            Completed
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </div>
+
+                </summary>
+
+                <!-- EXPANDED DETAILS -->
+                <div class="history-content">
+
+                    <div class="history-heading">
+                        <h3>Servicing Details</h3>
+                        <span>Completed Service</span>
+                    </div>
+
+                    <div class="details">
+
+                        <div class="detail">
+                            <strong>MOTORCYCLE</strong>
+                            <p>
+                                {{ record.motorcycle.brand }}
+                                {{ record.motorcycle.model }}
+                            </p>
+                        </div>
+
+                        <div class="detail">
+                            <strong>REGISTRATION NUMBER</strong>
                             <p>
                                 {{ record.motorcycle.registration_number }}
                             </p>
                         </div>
 
-                    </div>
+                        <div class="detail">
+                            <strong>SERVICE TYPE</strong>
+                            <p>{{ record.service_type }}</p>
+                        </div>
 
-                    <span class="status {{ record.status }}">
-                        {{ record.get_status_display }}
-                    </span>
+                        <div class="detail">
+                            <strong>SERVICE DATE</strong>
+                            <p>{{ record.service_date|date:"d M Y" }}</p>
+                        </div>
 
-                </div>
+                        <div class="detail">
+                            <strong>PROBLEM FOUND</strong>
+                            <p>
+                                {{ record.problem_found|default:"Not recorded" }}
+                            </p>
+                        </div>
 
-                <!-- SERVICE DETAILS -->
-                <div class="details">
+                        <div class="detail">
+                            <strong>WORK PERFORMED</strong>
+                            <p>
+                                {{ record.work_performed|default:"Not recorded" }}
+                            </p>
+                        </div>
 
-                    <div class="detail">
-                        <strong>SERVICE TYPE</strong>
-                        <p>{{ record.service_type }}</p>
-                    </div>
+                        <div class="detail">
+                            <strong>SERVICE COST</strong>
+                            <p>Rs. {{ record.service_cost }}</p>
+                        </div>
 
-                    <div class="detail">
-                        <strong>SERVICE DATE</strong>
-                        <p>{{ record.created_at|date:"d M Y" }}</p>
-                    </div>
+                        <div class="detail">
+                            <strong>ESTIMATED TIME</strong>
+                            <p>
+                                {{ record.estimated_time|default:"Not specified" }}
+                            </p>
+                        </div>
 
-                    <div class="detail">
-                        <strong>PROBLEM FOUND</strong>
-                        <p>{{ record.problem_found|default:"Not recorded" }}</p>
-                    </div>
-
-                    <div class="detail">
-                        <strong>WORK PERFORMED</strong>
-                        <p>{{ record.work_performed|default:"Not recorded" }}</p>
-                    </div>
-
-                    <div class="detail">
-                        <strong>SERVICE COST</strong>
-                        <p>Rs. {{ record.service_cost }}</p>
-                    </div>
-
-                    <div class="detail">
-                        <strong>ESTIMATED TIME</strong>
-                        <p>{{ record.estimated_time|default:"Not specified" }}</p>
                     </div>
 
                 </div>
 
-            </div>
+            </details>
 
         {% empty %}
 
@@ -131,8 +187,8 @@
                 <h3>No Service History Found</h3>
 
                 <p>
-                    Your previous motorcycle servicing records
-                    will appear here once service records are added.
+                    Your completed motorcycle servicing records
+                    will appear here once your servicing is completed.
                 </p>
 
             </div>

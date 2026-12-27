@@ -1,7 +1,8 @@
+
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
-{% block title %}Manage Service Records | Admin{% endblock %}
+{% block title %}Current Service Records | Admin{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/admin_service_records.css' %}">
@@ -11,29 +12,42 @@
 
 <div class="container">
 
+    <!-- PAGE HEADING -->
     <div class="page-heading">
-
         <div>
-            <h1>Manage Service Records</h1>
-            <p>View and manage motorcycle servicing records.</p>
+            <h1>Current Service Records</h1>
+            <p>Manage ongoing motorcycle servicing.</p>
         </div>
 
-        <a href="{% url 'add_service_record' %}" class="add-btn">
-            + Add Service Record
-        </a>
+        <div class="heading-actions">
 
+            <a href="{% url 'admin_service_record_history' %}" class="history-btn">
+                Service History
+            </a>
+
+            <a href="{% url 'add_service_record' %}" class="add-btn">
+                + Add Service Record
+            </a>
+
+        </div>
     </div>
 
-
+    <!-- SERVICE RECORDS -->
     {% for record in records %}
 
         <div class="record-card">
 
+            <!-- CARD HEADER -->
             <div class="card-header">
 
                 <h2>
-                    {{ record.motorcycle.brand }}
-                    {{ record.motorcycle.model }}
+                    {% if record.appointment %}
+                        {{ record.motorcycle.brand }}
+                        {{ record.motorcycle.model }}
+                    {% else %}
+                        {{ record.walkin_brand }}
+                        {{ record.walkin_model }}
+                    {% endif %}
                 </h2>
 
                 <span class="status {{ record.status }}">
@@ -42,84 +56,126 @@
 
             </div>
 
-
+            <!-- CUSTOMER AND MOTORCYCLE DETAILS -->
             <div class="details">
 
                 <div class="detail-item">
                     <strong>Customer Name</strong>
-                    <span>{{ record.motorcycle.customer.name }}</span>
+                    <span>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.customer.name }}
+                        {% else %}
+                            {{ record.walkin_customer_name }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Customer Phone</strong>
+                    <span>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.customer.phone }}
+                        {% else %}
+                            {{ record.walkin_customer_phone }}
+                        {% endif %}
+                    </span>
                 </div>
 
                 <div class="detail-item">
                     <strong>Registration Number</strong>
-                    <span>{{ record.motorcycle.registration_number }}</span>
+                    <span>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.registration_number }}
+                        {% else %}
+                            {{ record.walkin_registration_number }}
+                        {% endif %}
+                    </span>
                 </div>
 
                 <div class="detail-item">
-                    <strong>Service Type</strong>
-                    <span>{{ record.service_type }}</span>
-                </div>
+                    <strong>Service Source</strong>
 
-                <div class="detail-item">
-                    <strong>Service Cost</strong>
-                    <span>Rs. {{ record.service_cost }}</span>
+                    {% if record.appointment %}
+                        <span class="source-tag appointment-tag">
+                            Appointment Customer
+                        </span>
+                    {% else %}
+                        <span class="source-tag walkin-tag">
+                            Walk-in Customer
+                        </span>
+                    {% endif %}
+
                 </div>
 
                 <div class="detail-item">
                     <strong>Estimated Time</strong>
-                    <span>{{ record.estimated_time|default:"Not specified" }}</span>
+                    <span>
+                        {{ record.estimated_time|default:"Not specified" }}
+                    </span>
                 </div>
 
                 <div class="detail-item">
                     <strong>Service Date</strong>
-                    <span>{{ record.created_at|date:"d M Y" }}</span>
-                </div>
-
-                <div class="detail-item full-width">
-                    <strong>Problem Found</strong>
-                    <span>{{ record.problem_found|default:"Not recorded" }}</span>
-                </div>
-
-                <div class="detail-item full-width">
-                    <strong>Work Performed</strong>
-                    <span>{{ record.work_performed|default:"Not recorded" }}</span>
+                    <span>
+                        {{ record.service_date|date:"d M Y" }}
+                    </span>
                 </div>
 
             </div>
 
+            <!-- STATUS MANAGEMENT -->
+            {% if record.status == 'pending' %}
 
-            <form method="POST"
-                action="{% url 'update_service_status' record.id %}"
-                class="status-form">
+                {% if record.appointment and record.appointment.status != 'confirmed' %}
 
-                {% csrf_token %}
+                    <div class="status-warning">
+                        This appointment is not confirmed.
+                        Servicing cannot be started.
+                    </div>
 
-                <label>Update Status:</label>
+                {% else %}
 
-                <select name="status">
+                    <form method="POST"
+                        action="{% url 'update_service_status' record.id %}"
+                        class="status-form">
 
-                    <option value="pending"
-                        {% if record.status == 'pending' %}selected{% endif %}>
-                        Pending
-                    </option>
+                        {% csrf_token %}
 
-                    <option value="in_progress"
-                        {% if record.status == 'in_progress' %}selected{% endif %}>
-                        In Progress
-                    </option>
+                        <label>Next Status:</label>
 
-                    <option value="completed"
-                        {% if record.status == 'completed' %}selected{% endif %}>
-                        Completed
-                    </option>
+                        <select name="status" required>
+                            <option value="in_progress">
+                                In Progress
+                            </option>
+                        </select>
 
-                </select>
+                        <button type="submit">
+                            Start Service
+                        </button>
 
-                <button type="submit">Update Status</button>
+                    </form>
 
-            </form>
+                {% endif %}
 
+            {% elif record.status == 'in_progress' %}
 
+                <div class="status-form">
+
+                    <p>
+                        Servicing is currently in progress.
+                        Complete the service when the work is finished.
+                    </p>
+
+                    <a href="{% url 'complete_service_record' record.id %}"
+                        class="complete-btn">
+                        Complete Service
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+            <!-- RECORD ACTIONS -->
             <div class="record-actions">
 
                 <a href="{% url 'edit_service_record' record.id %}"
@@ -143,12 +199,21 @@
 
         </div>
 
-
     {% empty %}
 
+        <!-- EMPTY STATE -->
         <div class="empty">
-            <h3>No Service Records Found</h3>
-            <p>Service records will appear here.</p>
+
+            <h3>No Active Service Records</h3>
+
+            <p>
+                Pending and ongoing servicing records will appear here.
+            </p>
+
+            <a href="{% url 'add_service_record' %}" class="add-btn">
+                Add Service Record
+            </a>
+
         </div>
 
     {% endfor %}

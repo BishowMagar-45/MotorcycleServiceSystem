@@ -1,0 +1,205 @@
+
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Complete Service Record | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/complete_service_record.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="csr-page">
+
+    <!-- PAGE HEADING -->
+    <div class="csr-heading">
+        <div>
+            <span class="csr-eyebrow">SERVICE MANAGEMENT</span>
+            <h1>Complete Service Record</h1>
+            <p>Enter the actual servicing details before completing this record.</p>
+        </div>
+
+        <a href="{% url 'admin_service_records' %}" class="csr-back-top">
+            <span>&larr;</span> Back to Records
+        </a>
+    </div>
+
+    <form method="POST" class="csr-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="csr-error-box">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- CUSTOMER INFORMATION -->
+        <section class="csr-card">
+
+            <div class="csr-section-heading">
+                <div class="csr-icon">01</div>
+                <div>
+                    <h2>Customer Information</h2>
+                    <p>Customer details associated with this service record.</p>
+                </div>
+            </div>
+
+            <div class="csr-grid">
+
+                <div class="csr-detail">
+                    <span>Customer Name</span>
+                    <strong>
+                        {% if record.appointment %}
+                            {{ record.appointment.motorcycle.customer.name }}
+                        {% else %}
+                            {{ record.walkin_customer_name }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="csr-detail">
+                    <span>Customer Phone</span>
+                    <strong>
+                        {% if record.appointment %}
+                            {{ record.appointment.motorcycle.customer.phone }}
+                        {% else %}
+                            {{ record.walkin_customer_phone }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MOTORCYCLE INFORMATION -->
+        <section class="csr-card">
+
+            <div class="csr-section-heading">
+                <div class="csr-icon">02</div>
+                <div>
+                    <h2>Motorcycle Information</h2>
+                    <p>Motorcycle details associated with this service.</p>
+                </div>
+            </div>
+
+            <div class="csr-grid">
+
+                <div class="csr-detail csr-full">
+                    <span>Registration Number</span>
+                    <strong>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.registration_number }}
+                        {% else %}
+                            {{ record.walkin_registration_number }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="csr-detail">
+                    <span>Motorcycle Brand</span>
+                    <strong>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.brand }}
+                        {% else %}
+                            {{ record.walkin_brand }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="csr-detail">
+                    <span>Motorcycle Model</span>
+                    <strong>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.model }}
+                        {% else %}
+                            {{ record.walkin_model }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SERVICE COMPLETION DETAILS -->
+        <section class="csr-card">
+
+            <div class="csr-section-heading">
+                <div class="csr-icon">03</div>
+                <div>
+                    <h2>Service Completion Details</h2>
+                    <p>Enter the actual work and findings after servicing.</p>
+                </div>
+            </div>
+
+            <div class="csr-info">
+                <span class="csr-info-icon">i</span>
+                <p>
+                    Complete all required fields carefully. Once submitted,
+                    this service record will move to Service Record History.
+                </p>
+            </div>
+
+            <div class="csr-grid">
+
+                <div class="csr-field csr-full">
+                    <label for="{{ form.service_type.id_for_label }}">
+                        Service Type <span class="csr-required">*</span>
+                    </label>
+
+                    {{ form.service_type }}
+                    {{ form.service_type.errors }}
+                </div>
+
+                <div class="csr-field csr-full">
+                    <label for="{{ form.problem_found.id_for_label }}">
+                        Problem Found <span class="csr-required">*</span>
+                    </label>
+
+                    {{ form.problem_found }}
+                    {{ form.problem_found.errors }}
+                </div>
+
+                <div class="csr-field csr-full">
+                    <label for="{{ form.work_performed.id_for_label }}">
+                        Work Performed <span class="csr-required">*</span>
+                    </label>
+
+                    {{ form.work_performed }}
+                    {{ form.work_performed.errors }}
+                </div>
+
+                <div class="csr-field">
+                    <label for="{{ form.service_cost.id_for_label }}">
+                        Service Cost (Rs.) <span class="csr-required">*</span>
+                    </label>
+
+                    {{ form.service_cost }}
+                    {{ form.service_cost.errors }}
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FORM ACTIONS -->
+        <div class="csr-actions">
+
+            <a href="{% url 'admin_service_records' %}" class="csr-cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="csr-complete-btn">
+                Complete Service
+                <span>&rarr;</span>
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

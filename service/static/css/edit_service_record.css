@@ -1,0 +1,235 @@
+
+.ers-page {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 25px 20px 50px;
+    font-family: Arial, sans-serif;
+}
+
+/* PAGE HEADING */
+.ers-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ers-eyebrow {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.ers-heading h1 {
+    font-size: 28px;
+    color: #172033;
+    margin: 8px 0;
+}
+
+.ers-heading p {
+    color: #64748b;
+    margin: 0;
+    font-size: 14px;
+}
+
+.ers-back-top {
+    text-decoration: none;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* MAIN CARD */
+.ers-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+/* SECTIONS */
+.ers-section {
+    margin-bottom: 5px;
+}
+
+.ers-section h3 {
+    color: #172033;
+    font-size: 17px;
+    margin: 0 0 20px;
+}
+
+.ers-description {
+    color: #64748b;
+    font-size: 13px;
+    margin: -10px 0 20px;
+}
+
+.ers-divider {
+    border-top: 1px solid #e8edf3;
+    margin: 25px 0;
+}
+
+/* INFORMATION GRID */
+.ers-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ers-info-item {
+    background: #f8fafc;
+    border: 1px solid #edf1f5;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.ers-info-item label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.ers-info-item p {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ers-status {
+    color: #2563eb !important;
+}
+
+/* FORM */
+.ers-form-group {
+    margin-bottom: 20px;
+}
+
+.ers-form-group label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.ers-form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    color: #172033;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ers-form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.ers-form-group small {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* ERROR */
+.ers-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 12px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+/* BUTTONS */
+.ers-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.ers-save-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.ers-save-btn:hover {
+    background: #1d4ed8;
+}
+
+.ers-cancel-btn {
+    text-decoration: none;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.ers-cancel-btn:hover {
+    background: #e2e8f0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+
+    .ers-page {
+        padding: 18px 12px 35px;
+    }
+
+    .ers-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ers-heading h1 {
+        font-size: 23px;
+    }
+
+    .ers-card {
+        padding: 20px 15px;
+    }
+
+    .ers-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ers-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ers-save-btn,
+    .ers-cancel-btn {
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

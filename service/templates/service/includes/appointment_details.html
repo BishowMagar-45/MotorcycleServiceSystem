@@ -1,0 +1,116 @@
+
+<div class="details-grid">
+
+    <div class="detail-item">
+        <strong>Customer Name</strong>
+        <span>{{ appointment.motorcycle.customer.name }}</span>
+    </div>
+
+    <div class="detail-item">
+        <strong>Phone Number</strong>
+        <span>{{ appointment.motorcycle.customer.phone }}</span>
+    </div>
+
+    <div class="detail-item">
+        <strong>Motorcycle</strong>
+        <span>
+            {{ appointment.motorcycle.brand }}
+            {{ appointment.motorcycle.model }}
+        </span>
+    </div>
+
+    <div class="detail-item">
+        <strong>Registration Number</strong>
+        <span>{{ appointment.motorcycle.registration_number }}</span>
+    </div>
+
+    <div class="detail-item">
+        <strong>Appointment Date</strong>
+        <span>{{ appointment.appointment_date }}</span>
+    </div>
+
+    <div class="detail-item">
+        <strong>Appointment Time</strong>
+        <span>{{ appointment.appointment_time }}</span>
+    </div>
+
+    <div class="detail-item full-width">
+        <strong>Customer's Problem</strong>
+        <span>{{ appointment.problem_description }}</span>
+    </div>
+
+</div>
+
+{% if appointment.status == 'pending' %}
+
+<div class="appointment-notice pending-notice">
+    This appointment is waiting for admin confirmation.
+</div>
+
+<div class="actions">
+
+    <form method="POST"
+        action="{% url 'update_appointment_status' appointment.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="confirmed">
+
+        <button type="submit" class="confirm-btn">
+            Confirm Appointment
+        </button>
+    </form>
+
+    <form method="POST"
+        action="{% url 'update_appointment_status' appointment.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="cancelled">
+
+        <button type="submit" class="cancel-btn"
+            onclick="return confirm('Are you sure you want to cancel this appointment?')">
+            Cancel Appointment
+        </button>
+    </form>
+
+</div>
+
+{% elif appointment.status == 'confirmed' %}
+
+<div class="appointment-notice confirmed-notice">
+    This appointment has been confirmed.
+    Servicing progress and completion are managed from
+    the Current Service Records page.
+</div>
+
+<div class="actions">
+
+    <form method="POST"
+        action="{% url 'update_appointment_status' appointment.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="cancelled">
+
+        <button type="submit" class="cancel-btn"
+            onclick="return confirm('Are you sure you want to cancel this appointment?')">
+            Cancel Appointment
+        </button>
+    </form>
+
+</div>
+
+{% elif appointment.status == 'expired' %}
+
+<div class="appointment-notice expired-notice">
+    This appointment expired because it was not confirmed before its scheduled time.
+</div>
+
+{% elif appointment.status == 'cancelled' %}
+
+<div class="appointment-notice cancelled-notice">
+    This appointment has been cancelled. No further changes are allowed.
+</div>
+
+{% elif appointment.status == 'completed' %}
+
+<div class="appointment-notice completed-notice">
+    This appointment has been completed successfully.
+</div>
+
+{% endif %}

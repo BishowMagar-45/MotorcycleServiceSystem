@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
-# Create your models here.
 class Customer(models.Model):
     user = models.OneToOneField(
         User,
@@ -9,12 +9,13 @@ class Customer(models.Model):
         null=True,
         blank=True
     )
-    
-    name = models.CharField(max_length = 100)
-    phone = models.CharField(max_length = 20)
-    email = models.EmailField(unique = True)
-    address = models.CharField(max_length = 100)
-    created_at = models.DateTimeField(auto_now_add = True)
+
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField(unique=True)
+    address = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
 
 class Motorcycle(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
@@ -24,6 +25,8 @@ class Motorcycle(models.Model):
     engine_number = models.CharField(max_length=100)
     current_km = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"{self.brand} {self.model} - {self.registration_number}"
 
 class Appointment(models.Model):
     STATUS_CHOICES = [
@@ -31,24 +34,37 @@ class Appointment(models.Model):
         ('confirmed', 'Confirmed'),
         ('cancelled', 'Cancelled'),
         ('completed', 'Completed'),
+        ('expired', 'Expired'),
     ]
 
     motorcycle = models.ForeignKey(
         Motorcycle,
         on_delete=models.CASCADE
     )
+
     appointment_date = models.DateField()
     appointment_time = models.TimeField()
     problem_description = models.TextField()
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default='pending'
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=['appointment_date', 'appointment_time', 'status'],
+                name='appointment_slot_idx'
+            )
+        ]
 
     def __str__(self):
         return f"{self.motorcycle.registration_number} - {self.appointment_date}"
+
 
 class ServiceRecord(models.Model):
     STATUS_CHOICES = [
@@ -57,21 +73,57 @@ class ServiceRecord(models.Model):
         ('completed', 'Completed'),
     ]
 
+    # Appointment-based records use this relationship.
+    # Walk-in records leave it empty.
     motorcycle = models.ForeignKey(
         Motorcycle,
-        on_delete=models.CASCADE
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
     )
 
-    appointment = models.ForeignKey(
+    appointment = models.OneToOneField(
         Appointment,
         on_delete=models.SET_NULL,
         null=True,
         blank=True
     )
 
+    # Walk-in customer details
+    walkin_customer_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    walkin_customer_phone = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    # Walk-in motorcycle details
+    walkin_registration_number = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    walkin_brand = models.CharField(
+        max_length=50,
+        blank=True
+    )
+
+    walkin_model = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    service_date = models.DateField(
+        default=timezone.localdate
+    )
+
     service_type = models.CharField(max_length=100)
     problem_found = models.TextField(blank=True)
     work_performed = models.TextField(blank=True)
+
     service_cost = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -79,9 +131,9 @@ class ServiceRecord(models.Model):
     )
 
     estimated_time = models.CharField(
-    max_length=50,
-    blank=True,
-    null=True
+        max_length=50,
+        blank=True,
+        null=True
     )
 
     status = models.CharField(
@@ -93,25 +145,30 @@ class ServiceRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.motorcycle.registration_number} - {self.service_type}"
+        if self.motorcycle:
+            motorcycle_name = self.motorcycle.registration_number
+        else:
+            motorcycle_name = self.walkin_registration_number
 
+        return f"{motorcycle_name} - {self.service_type}"
 
 class SparePart(models.Model):
     name = models.CharField(max_length=100)
     part_number = models.CharField(max_length=50, unique=True)
     description = models.TextField(blank=True)
 
-    quantity = models.PositiveIntegerField(default=0)
+    quantity_in_stock = models.PositiveIntegerField(default=0)
+
     unit_price = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        default=0
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.name} ({self.part_number})"
-
 
 class ServicePart(models.Model):
     service_record = models.ForeignKey(
@@ -176,9 +233,7 @@ class Invoice(models.Model):
         default='unpaid'
     )
 
-    invoice_date = models.DateTimeField(
-        auto_now_add=True
-    )
+    invoice_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.invoice_number

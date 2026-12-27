@@ -1,33 +1,183 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Service Record</title>
+{% extends 'service/base_admin.html' %}
+{% load static %}
 
-    <link rel="stylesheet" href="{% static 'css/edit_service_record.css' %}">
-</head>
+{% block title %}Edit Service Record | Admin{% endblock %}
 
-<body>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/edit_service_record.css' %}">
+{% endblock %}
 
-<div class="container">
+{% block content %}
 
-    <h2>Edit Service Record</h2>
+<div class="ers-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <!-- PAGE HEADING -->
+    <div class="ers-heading">
+        <div>
+            <span class="ers-eyebrow">SERVICE MANAGEMENT</span>
+            <h1>Edit Service Record</h1>
+            <p>Update the estimated servicing time.</p>
+        </div>
 
-        {{ form.as_p }}
-
-        <button type="submit">Save Changes</button>
-
-        <a href="{% url 'admin_service_records' %}" class="back">
-            Cancel
+        <a href="{% url 'admin_service_records' %}" class="ers-back-top">
+            Back to Records
         </a>
-    </form>
+    </div>
+
+    <div class="ers-card">
+
+        <!-- CUSTOMER DETAILS -->
+        <div class="ers-section">
+            <h3>Customer Details</h3>
+
+            <div class="ers-info-grid">
+
+                <div class="ers-info-item">
+                    <label>Customer Name</label>
+                    <p>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.customer.name }}
+                        {% else %}
+                            {{ record.walkin_customer_name|default:"Not available" }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="ers-info-item">
+                    <label>Phone Number</label>
+                    <p>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.customer.phone }}
+                        {% else %}
+                            {{ record.walkin_customer_phone|default:"Not available" }}
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ers-divider"></div>
+
+        <!-- MOTORCYCLE DETAILS -->
+        <div class="ers-section">
+            <h3>Motorcycle Details</h3>
+
+            <div class="ers-info-grid">
+
+                <div class="ers-info-item">
+                    <label>Registration Number</label>
+                    <p>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.registration_number }}
+                        {% else %}
+                            {{ record.walkin_registration_number }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="ers-info-item">
+                    <label>Brand</label>
+                    <p>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.brand }}
+                        {% else %}
+                            {{ record.walkin_brand }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="ers-info-item">
+                    <label>Model</label>
+                    <p>
+                        {% if record.appointment %}
+                            {{ record.motorcycle.model }}
+                        {% else %}
+                            {{ record.walkin_model }}
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ers-divider"></div>
+
+        <!-- SERVICE INFORMATION -->
+        <div class="ers-section">
+            <h3>Service Information</h3>
+
+            <div class="ers-info-grid">
+
+                <div class="ers-info-item">
+                    <label>Service Date</label>
+                    <p>{{ record.service_date|date:"M d, Y" }}</p>
+                </div>
+
+                <div class="ers-info-item">
+                    <label>Current Status</label>
+                    <p class="ers-status">
+                        {{ record.get_status_display }}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ers-divider"></div>
+
+        <!-- EDIT ESTIMATED TIME -->
+        <div class="ers-section">
+            <h3>Update Estimated Service Time</h3>
+
+            <p class="ers-description">
+                You can update the estimated time required to complete this servicing.
+            </p>
+
+            {% if error %}
+                <div class="ers-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="ers-form-group">
+                    <label for="estimated_time">
+                        Estimated Service Time
+                    </label>
+
+                    <input
+                        type="text"
+                        id="estimated_time"
+                        name="estimated_time"
+                        value="{{ record.estimated_time|default:'' }}"
+                        maxlength="50"
+                        placeholder="e.g. 2 hours or 1 day"
+                    >
+
+                    <small>
+                        Enter the estimated time required for servicing.
+                    </small>
+                </div>
+
+                <div class="ers-actions">
+                    <button type="submit" class="ers-save-btn">
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'admin_service_records' %}" class="ers-cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
 
 </div>
 
-</body>
-</html>
+{% endblock %}

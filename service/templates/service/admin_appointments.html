@@ -1,11 +1,11 @@
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
+{% block title %}Manage Appointments | Admin{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/admin_appointments.css' %}">
 {% endblock %}
-
-{% block title %}Manage Appointments | Admin{% endblock %}
 
 {% block content %}
 
@@ -13,109 +13,183 @@
 
     <div class="page-heading">
         <h1>Manage Appointments</h1>
-        <p>View and manage all customer service appointments.</p>
+        <p>View and manage customer service appointments.</p>
     </div>
 
+    <!-- TODAY'S APPOINTMENTS -->
 
-    {% for appointment in appointments %}
+    <section class="appointment-section">
 
-        <div class="appointment-card">
+        <div class="section-heading">
+            <h2>Today's Appointments</h2>
+            <span class="count today-count">
+                {{ today_appointments.count }}
+            </span>
+        </div>
 
-            <div class="card-header">
+        {% for appointment in today_appointments %}
 
-                <h2>
-                    {{ appointment.motorcycle.brand }}
-                    {{ appointment.motorcycle.model }}
-                </h2>
+        <details class="appointment-item">
+
+            <summary class="appointment-summary">
+
+                <div class="summary-time">
+                    {{ appointment.appointment_time }}
+                </div>
+
+                <div class="summary-info">
+                    <strong>
+                        {{ appointment.motorcycle.brand }}
+                        {{ appointment.motorcycle.model }}
+                    </strong>
+
+                    <span>
+                        {{ appointment.motorcycle.customer.name }}
+                        · {{ appointment.motorcycle.registration_number }}
+                    </span>
+                </div>
 
                 <span class="status {{ appointment.status }}">
                     {{ appointment.get_status_display }}
                 </span>
 
-            </div>
+                <span class="expand-icon">⌄</span>
 
+            </summary>
 
-            <div class="details">
+            <div class="appointment-details">
 
-                <div class="detail-item">
-                    <strong>Customer Name</strong>
-                    <span>{{ appointment.motorcycle.customer.name }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <strong>Phone Number</strong>
-                    <span>{{ appointment.motorcycle.customer.phone }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <strong>Registration Number</strong>
-                    <span>{{ appointment.motorcycle.registration_number }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <strong>Appointment Date</strong>
-                    <span>{{ appointment.appointment_date }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <strong>Appointment Time</strong>
-                    <span>{{ appointment.appointment_time }}</span>
-                </div>
-
-                <div class="detail-item problem">
-                    <strong>Customer's Problem</strong>
-                    <span>{{ appointment.problem_description }}</span>
-                </div>
+                {% include "service/includes/appointment_details.html" with appointment=appointment %}
 
             </div>
 
+        </details>
 
-            {% if appointment.status == 'pending' %}
-
-                <div class="actions">
-
-                    <form method="POST"
-                        action="{% url 'update_appointment_status' appointment.id %}">
-
-                        {% csrf_token %}
-
-                        <input type="hidden" name="status" value="confirmed">
-
-                        <button type="submit" class="confirm-btn">
-                            Confirm Appointment
-                        </button>
-
-                    </form>
-
-
-                    <form method="POST"
-                        action="{% url 'update_appointment_status' appointment.id %}">
-
-                        {% csrf_token %}
-
-                        <input type="hidden" name="status" value="cancelled">
-
-                        <button type="submit" class="cancel-btn">
-                            Cancel Appointment
-                        </button>
-
-                    </form>
-
-                </div>
-
-            {% endif %}
-
-        </div>
-
-
-    {% empty %}
-
+        {% empty %}
         <div class="empty">
-            <h3>No Appointments Found</h3>
-            <p>Customer appointments will appear here.</p>
+            No appointments scheduled for today.
+        </div>
+        {% endfor %}
+
+    </section>
+
+
+    <!-- UPCOMING APPOINTMENTS -->
+
+    <section class="appointment-section">
+
+        <div class="section-heading">
+            <h2>Upcoming Appointments</h2>
+            <span class="count upcoming-count">
+                {{ upcoming_appointments.count }}
+            </span>
         </div>
 
-    {% endfor %}
+        {% for appointment in upcoming_appointments %}
+
+        <details class="appointment-item">
+
+            <summary class="appointment-summary">
+
+                <div class="summary-time">
+                    {{ appointment.appointment_date|date:"d M Y" }}
+                    <small>{{ appointment.appointment_time }}</small>
+                </div>
+
+                <div class="summary-info">
+                    <strong>
+                        {{ appointment.motorcycle.brand }}
+                        {{ appointment.motorcycle.model }}
+                    </strong>
+
+                    <span>
+                        {{ appointment.motorcycle.customer.name }}
+                        · {{ appointment.motorcycle.registration_number }}
+                    </span>
+                </div>
+
+                <span class="status {{ appointment.status }}">
+                    {{ appointment.get_status_display }}
+                </span>
+
+                <span class="expand-icon">⌄</span>
+
+            </summary>
+
+            <div class="appointment-details">
+
+                {% include "service/includes/appointment_details.html" with appointment=appointment %}
+
+            </div>
+
+        </details>
+
+        {% empty %}
+        <div class="empty">
+            No upcoming appointments.
+        </div>
+        {% endfor %}
+
+    </section>
+
+
+    <!-- PAST APPOINTMENTS -->
+
+    <section class="appointment-section">
+
+        <div class="section-heading">
+            <h2>Past Appointments</h2>
+            <span class="count past-count">
+                {{ past_appointments.count }}
+            </span>
+        </div>
+
+        {% for appointment in past_appointments %}
+
+        <details class="appointment-item">
+
+            <summary class="appointment-summary">
+
+                <div class="summary-time">
+                    {{ appointment.appointment_date|date:"d M Y" }}
+                    <small>{{ appointment.appointment_time }}</small>
+                </div>
+
+                <div class="summary-info">
+                    <strong>
+                        {{ appointment.motorcycle.brand }}
+                        {{ appointment.motorcycle.model }}
+                    </strong>
+
+                    <span>
+                        {{ appointment.motorcycle.customer.name }}
+                        · {{ appointment.motorcycle.registration_number }}
+                    </span>
+                </div>
+
+                <span class="status {{ appointment.status }}">
+                    {{ appointment.get_status_display }}
+                </span>
+
+                <span class="expand-icon">⌄</span>
+
+            </summary>
+
+            <div class="appointment-details">
+
+                {% include "service/includes/appointment_details.html" with appointment=appointment %}
+
+            </div>
+
+        </details>
+
+        {% empty %}
+        <div class="empty">
+            No past appointments.
+        </div>
+        {% endfor %}
+
+    </section>
 
 </div>
 
