@@ -11,9 +11,27 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load environment variables from the project's .env file
+load_dotenv(BASE_DIR / '.env')
+
+
+# ==========================================
+# KHALTI PAYMENT GATEWAY CONFIGURATION
+# ==========================================
+
+KHALTI_PUBLIC_KEY = os.getenv('KHALTI_PUBLIC_KEY')
+KHALTI_SECRET_KEY = os.getenv('KHALTI_SECRET_KEY')
+
+KHALTI_BASE_URL = os.getenv(
+    'KHALTI_BASE_URL',
+    'https://dev.khalti.com/api/v2/'
+)
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,7 +43,11 @@ SECRET_KEY = 'django-insecure-4p(**$b12kj9cd^8gf3+uv=r2qow=^j)bjbn((n#pp!-6!fgnc
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    'faceplate-coherence-sustained.ngrok-free.dev',
+]
 
 
 # Application definition
@@ -63,6 +85,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
+                'service.context_processors.customer_unread_notification_count',
             ],
         },
     },
@@ -119,6 +143,11 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
+# MEDIA FILE CONFIGURATION
+
+MEDIA_URL = '/media/' #Defines the URL prefix for media files.
+MEDIA_ROOT = BASE_DIR / 'media' #Creates a location where uploaded or generated files can be stored
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
@@ -127,3 +156,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# ==========================================
+# MOTORCYCLE SERVICE REMINDER SETTINGS
+# ==========================================
+
+# Normal operation: approximately 2 months.
+SERVICE_REMINDER_INTERVAL_SECONDS = 60

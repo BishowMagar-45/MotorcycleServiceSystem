@@ -1,4 +1,3 @@
-
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
@@ -25,12 +24,18 @@
         </a>
     </div>
 
-    <form method="POST" class="csr-form">
+    <form method="POST" class="csr-form" id="completionForm">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
             <div class="csr-error-box">
                 {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% if formset.non_form_errors %}
+            <div class="csr-error-box">
+                {{ formset.non_form_errors }}
             </div>
         {% endif %}
 
@@ -134,14 +139,6 @@
                 </div>
             </div>
 
-            <div class="csr-info">
-                <span class="csr-info-icon">i</span>
-                <p>
-                    Complete all required fields carefully. Once submitted,
-                    this service record will move to Service Record History.
-                </p>
-            </div>
-
             <div class="csr-grid">
 
                 <div class="csr-field csr-full">
@@ -172,22 +169,158 @@
                 </div>
 
                 <div class="csr-field">
-                    <label for="{{ form.service_cost.id_for_label }}">
-                        Service Cost (Rs.) <span class="csr-required">*</span>
+                    <label for="{{ form.labor_charge.id_for_label }}">
+                        Labour Charge (Rs.) <span class="csr-required">*</span>
                     </label>
 
-                    {{ form.service_cost }}
-                    {{ form.service_cost.errors }}
+                    {{ form.labor_charge }}
+                    {{ form.labor_charge.errors }}
                 </div>
 
             </div>
 
         </section>
 
+        <!-- SPARE PARTS USED -->
+        <section class="csr-card">
+
+            <div class="csr-section-heading">
+                <div class="csr-icon">04</div>
+                <div>
+                    <h2>Spare Parts Used</h2>
+                    <p>Record the actual spare parts used during servicing.</p>
+                </div>
+            </div>
+
+            {{ formset.management_form }}
+
+            <div id="sparePartsContainer">
+
+                {% for part_form in formset %}
+
+                    <div class="csr-part-row">
+
+                        <div class="csr-part-heading">
+                            <strong class="part-number">
+                                Spare Part {{ forloop.counter }}
+                            </strong>
+
+                            <button type="button"
+                                    class="csr-remove-part"
+                                    onclick="removeSparePart(this)">
+                                Remove
+                            </button>
+                        </div>
+
+                        <div class="csr-grid">
+
+                            <div class="csr-field">
+                                <label>
+                                    Spare Part
+                                    <span class="csr-required">*</span>
+                                </label>
+
+                                {{ part_form.spare_part }}
+                                {{ part_form.spare_part.errors }}
+                            </div>
+
+                            <div class="csr-field">
+                                <label>
+                                    Quantity Used
+                                    <span class="csr-required">*</span>
+                                </label>
+
+                                {{ part_form.quantity_used }}
+                                {{ part_form.quantity_used.errors }}
+                            </div>
+
+                        </div>
+
+                        {% for hidden_field in part_form.hidden_fields %}
+                            {{ hidden_field }}
+                        {% endfor %}
+
+                        {% if part_form.DELETE %}
+                            <div style="display: none;">
+                                {{ part_form.DELETE }}
+                            </div>
+                        {% endif %}
+
+                        {% if part_form.non_field_errors %}
+                            <div class="csr-error-box">
+                                {{ part_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button type="button"
+                    class="csr-add-part"
+                    id="addSparePart">
+                + Add Another Part
+            </button>
+
+            <template id="emptyPartForm">
+                <div class="csr-part-row">
+
+                    <div class="csr-part-heading">
+                        <strong class="part-number">
+                            Spare Part
+                        </strong>
+
+                        <button type="button"
+                                class="csr-remove-part"
+                                onclick="removeSparePart(this)">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="csr-grid">
+
+                        <div class="csr-field">
+                            <label>
+                                Spare Part
+                                <span class="csr-required">*</span>
+                            </label>
+
+                            {{ formset.empty_form.spare_part }}
+                        </div>
+
+                        <div class="csr-field">
+                            <label>
+                                Quantity Used
+                                <span class="csr-required">*</span>
+                            </label>
+
+                            {{ formset.empty_form.quantity_used }}
+                        </div>
+
+                    </div>
+
+                    {% for hidden_field in formset.empty_form.hidden_fields %}
+                        {{ hidden_field }}
+                    {% endfor %}
+
+                    {% if formset.empty_form.DELETE %}
+                        <div style="display: none;">
+                            {{ formset.empty_form.DELETE }}
+                        </div>
+                    {% endif %}
+
+                </div>
+            </template>
+
+        </section>
+
         <!-- FORM ACTIONS -->
         <div class="csr-actions">
 
-            <a href="{% url 'admin_service_records' %}" class="csr-cancel-btn">
+            <a href="{% url 'admin_service_records' %}"
+               class="csr-cancel-btn">
                 Cancel
             </a>
 
@@ -201,5 +334,105 @@
     </form>
 
 </div>
+
+<!-- SPARE PART FORMSET JAVASCRIPT -->
+<script>
+
+    const sparePartsContainer = document.getElementById(
+        'sparePartsContainer'
+    );
+
+    const addSparePartButton = document.getElementById(
+        'addSparePart'
+    );
+
+    const totalFormsInput = document.getElementById(
+        'id_servicepart_set-TOTAL_FORMS'
+    );
+
+    const emptyPartTemplate = document.getElementById(
+        'emptyPartForm'
+    );
+
+    // Get the formset prefix from Django's management form.
+    const formPrefix = totalFormsInput.name.replace(
+        '-TOTAL_FORMS',
+        ''
+    );
+
+    // Add another spare-part row.
+    addSparePartButton.addEventListener('click', function () {
+
+        const formIndex = parseInt(totalFormsInput.value);
+
+        let newForm = emptyPartTemplate.innerHTML.replace(
+            /__prefix__/g,
+            formIndex
+        );
+
+        sparePartsContainer.insertAdjacentHTML(
+            'beforeend',
+            newForm
+        );
+
+        totalFormsInput.value = formIndex + 1;
+
+        updatePartNumbers();
+
+    });
+
+
+    // Remove a spare-part row.
+    function removeSparePart(button) {
+
+        const partRow = button.closest('.csr-part-row');
+
+        const deleteInput = partRow.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (deleteInput) {
+
+            // Mark the form for deletion instead of removing
+            // its HTML, so Django receives the DELETE value.
+            deleteInput.checked = true;
+
+            partRow.style.display = 'none';
+
+        }
+
+        updatePartNumbers();
+
+    }
+
+
+    // Update visible spare-part numbering.
+    function updatePartNumbers() {
+
+        const rows = sparePartsContainer.querySelectorAll(
+            '.csr-part-row'
+        );
+
+        let visibleNumber = 1;
+
+        rows.forEach(function (row) {
+
+            if (row.style.display === 'none') {
+                return;
+            }
+
+            const heading = row.querySelector('.part-number');
+
+            heading.textContent = 'Spare Part ' + visibleNumber;
+
+            visibleNumber++;
+
+        });
+
+    }
+
+    updatePartNumbers();
+
+</script>
 
 {% endblock %}

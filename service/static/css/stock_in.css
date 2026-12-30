@@ -1,0 +1,308 @@
+
+/* ==========================================
+   STOCK IN PAGE
+========================================== */
+
+.stock-in-container {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+}
+
+/* PAGE HEADING */
+
+.stock-in-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.stock-in-eyebrow {
+    display: inline-block;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 7px;
+}
+
+.stock-in-heading h1 {
+    color: #172554;
+    font-size: 29px;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+.stock-in-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.stock-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: white;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    transition: 0.2s ease;
+}
+
+.stock-back-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #172554;
+}
+
+/* FORM CARD */
+
+.stock-form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.045);
+    padding: 30px 32px;
+}
+
+.stock-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e9eef5;
+}
+
+.stock-card-heading h2 {
+    color: #172554;
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.stock-card-heading p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.stock-type-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* FORM FIELDS */
+
+.stock-form-group {
+    margin-bottom: 23px;
+}
+
+.stock-form-group label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.stock-form-group label span,
+.stock-form-footer span {
+    color: #dc2626;
+}
+
+.stock-form-group input,
+.stock-form-group select,
+.stock-form-group textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.stock-form-group select {
+    cursor: pointer;
+}
+
+.stock-form-group textarea {
+    min-height: 105px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.stock-form-group input:focus,
+.stock-form-group select:focus,
+.stock-form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11);
+}
+
+.stock-form-group input::placeholder,
+.stock-form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+.stock-form-group small {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* ERROR MESSAGES */
+
+.stock-field-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.stock-field-error ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.stock-form-errors {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 7px;
+    padding: 12px 15px;
+    margin-bottom: 22px;
+}
+
+.stock-form-errors p {
+    color: #b91c1c;
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+/* FORM BUTTONS */
+
+.stock-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e9eef5;
+}
+
+.stock-submit-btn,
+.stock-cancel-btn {
+    min-height: 43px;
+    padding: 11px 21px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.stock-submit-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.stock-submit-btn:hover {
+    background: #1d4ed8;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    transform: translateY(-1px);
+}
+
+.stock-submit-btn span {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.stock-cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.stock-cancel-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+/* FOOTER NOTE */
+
+.stock-form-footer {
+    color: #94a3b8;
+    font-size: 11px;
+    margin: 17px 0 0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 650px) {
+
+    .stock-in-container {
+        padding-bottom: 20px;
+    }
+
+    .stock-in-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stock-in-heading h1 {
+        font-size: 24px;
+    }
+
+    .stock-form-card {
+        padding: 21px 18px;
+    }
+
+    .stock-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stock-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .stock-submit-btn,
+    .stock-cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .stock-info-banner {
+        padding: 14px;
+    }
+}

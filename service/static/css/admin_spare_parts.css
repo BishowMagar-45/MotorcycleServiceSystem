@@ -1,0 +1,293 @@
+.inventory-container {
+    width: 100%;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.page-heading h1,
+.form-heading h1 {
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-heading p,
+.form-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.heading-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.add-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.add-btn:hover {
+    background: #1d4ed8;
+}
+
+.filter-card,
+.inventory-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.filter-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-form input,
+.filter-form select {
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    color: #334155;
+    background: white;
+    font-size: 13px;
+}
+
+.filter-form input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-form select {
+    min-width: 145px;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    border-color: #2563eb;
+}
+
+.search-btn,
+.reset-btn {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.search-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.search-btn:hover {
+    background: #1d4ed8;
+}
+
+.reset-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.reset-btn:hover {
+    background: #cbd5e1;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.table-heading h2 {
+    color: #172554;
+    font-size: 20px;
+}
+
+.table-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+thead {
+    background: #f1f5f9;
+}
+
+th {
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.part-name {
+    font-weight: bold;
+    color: #172554;
+}
+
+.stock-badge,
+.status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-left: 5px;
+}
+
+.out {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sufficient {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.inactive {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.action-buttons form {
+    margin: 0;
+}
+
+.edit-btn,
+.activate-btn,
+.deactivate-btn {
+    display: inline-block;
+    padding: 8px 11px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.edit-btn {
+    background: #0d9488;
+}
+
+.edit-btn:hover {
+    background: #0f766e;
+}
+
+.activate-btn {
+    background: #16a34a;
+}
+
+.activate-btn:hover {
+    background: #15803d;
+}
+
+.deactivate-btn {
+    background: #dc2626;
+}
+
+.deactivate-btn:hover {
+    background: #b91c1c;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 45px 15px;
+    color: #64748b;
+}
+
+.empty-message h3 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 700px) {
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        width: 100%;
+    }
+
+    .search-btn,
+    .reset-btn {
+        text-align: center;
+    }
+
+    .inventory-card,
+    .filter-card {
+        padding: 15px;
+    }
+}

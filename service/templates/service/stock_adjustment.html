@@ -1,0 +1,121 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Stock Adjustment | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/stock_adjustment.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="adjustment-container">
+
+    <!-- PAGE HEADING -->
+    <div class="adjustment-heading">
+        <div>
+            <span class="adjustment-eyebrow">INVENTORY MANAGEMENT</span>
+            <h1>Stock Adjustment</h1>
+            <p>Correct stock quantities when items are damaged, lost, or incorrectly counted.</p>
+        </div>
+
+        <a href="{% url 'admin_spare_parts' %}" class="back-btn">
+            Back to Inventory
+        </a>
+    </div>
+
+    <!-- ADJUSTMENT FORM -->
+    <div class="adjustment-card">
+
+        <div class="card-heading">
+            <div>
+                <h2>Adjustment Details</h2>
+                <p>Enter the details of the stock correction.</p>
+            </div>
+
+            <span class="adjustment-badge">Inventory Update</span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- SPARE PART -->
+            <div class="form-group">
+                <label for="{{ form.spare_part.id_for_label }}">
+                    Select Spare Part <span>*</span>
+                </label>
+
+                {{ form.spare_part }}
+
+                {% for error in form.spare_part.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <!-- ADJUSTMENT TYPE -->
+            <div class="form-group">
+                <label for="{{ form.adjustment_type.id_for_label }}">
+                    Adjustment Type <span>*</span>
+                </label>
+
+                {{ form.adjustment_type }}
+
+                {% for error in form.adjustment_type.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <!-- QUANTITY -->
+            <div class="form-group">
+                <label for="{{ form.quantity.id_for_label }}">
+                    Adjustment Quantity <span>*</span>
+                </label>
+
+                {{ form.quantity }}
+
+                {% for error in form.quantity.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <!-- REASON -->
+            <div class="form-group">
+                <label for="{{ form.reason.id_for_label }}">
+                    Reason for Adjustment <span>*</span>
+                </label>
+
+                {{ form.reason }}
+
+                {% for error in form.reason.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="form-actions">
+                <a href="{% url 'admin_spare_parts' %}" class="cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="submit-btn">
+                    Save Adjustment
+                </button>
+            </div>
+
+            <p class="form-footer">
+                All stock adjustments are permanently recorded in transaction history.
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

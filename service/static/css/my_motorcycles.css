@@ -1,76 +1,8 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
 
-body {
-    font-family: 'Barlow', Arial, sans-serif;
-    background: #eef3fa;
-    color: #172b4d;
-}
+/* ==========================================
+   PAGE HEADER
+========================================== */
 
-/* NAVBAR */
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 7%;
-    background: white;
-    box-shadow: 0 3px 15px rgba(23, 43, 77, 0.07);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.brand img {
-    width: 100px;
-    height: 48px;
-    object-fit: contain;
-}
-
-.brand-text h2 {
-    font-size: 20px;
-    font-weight: 800;
-}
-
-.brand-text span {
-    color: #718096;
-    font-size: 12px;
-}
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-}
-
-.nav-links a {
-    color: #172b4d;
-    text-decoration: none;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.nav-links a:hover {
-    color: #0866ff;
-}
-
-.logout {
-    background: #0866ff;
-    color: white !important;
-    padding: 11px 20px;
-    border-radius: 8px;
-}
-
-.logout:hover {
-    background: #0754d1;
-}
-
-/* PAGE HEADER */
 .page-header {
     margin: 35px 7%;
     padding: 35px 40px;
@@ -97,7 +29,10 @@ nav {
     line-height: 1.7;
 }
 
-/* MAIN CONTAINER */
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
 .container {
     padding: 10px 7% 60px;
 }
@@ -121,7 +56,10 @@ nav {
     margin-top: 5px;
 }
 
-/* ADD MOTORCYCLE BUTTON */
+/* ==========================================
+   ADD MOTORCYCLE BUTTON
+========================================== */
+
 .add-button {
     display: inline-block;
     background: #0866ff;
@@ -139,10 +77,13 @@ nav {
     transform: translateY(-3px);
 }
 
-/* MOTORCYCLE GRID */
+/* ==========================================
+   MOTORCYCLE GRID
+========================================== */
+
 .motorcycle-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
 }
 
@@ -162,6 +103,10 @@ nav {
     border-color: #b7d0ff;
 }
 
+/* ==========================================
+   MOTORCYCLE ICON
+========================================== */
+
 .bike-icon {
     width: 55px;
     height: 55px;
@@ -178,11 +123,16 @@ nav {
 .motorcycle-card h3 {
     font-size: 23px;
     margin-bottom: 20px;
+    overflow-wrap: anywhere;
 }
+
+/* ==========================================
+   MOTORCYCLE DETAILS
+========================================== */
 
 .bike-details {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 13px;
 }
 
@@ -207,8 +157,12 @@ nav {
     overflow-wrap: anywhere;
 }
 
-/* EMPTY MESSAGE */
+/* ==========================================
+   EMPTY MESSAGE
+========================================== */
+
 .empty-message {
+    grid-column: 1 / -1;
     background: white;
     padding: 45px 20px;
     border-radius: 15px;
@@ -228,47 +182,40 @@ nav {
 .empty-message p {
     color: #718096;
     margin-bottom: 20px;
+    line-height: 1.7;
 }
 
-/* FOOTER */
-footer {
-    background: #101b2d;
-    color: #cbd5e1;
+/* ==========================================
+   BACK TO DASHBOARD
+========================================== */
+
+.back-link {
+    display: block;
     text-align: center;
-    padding: 22px;
+    margin-top: 30px;
+    color: #0866ff;
+    text-decoration: none;
+    font-weight: 600;
     font-size: 14px;
-    line-height: 1.8;
 }
 
-/* ANIMATION */
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.back-link:hover {
+    text-decoration: underline;
 }
 
-/* RESPONSIVE DESIGN */
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
 @media (max-width: 750px) {
+
     .motorcycle-grid {
         grid-template-columns: 1fr;
     }
+
 }
 
 @media (max-width: 600px) {
-    nav {
-        flex-direction: column;
-        gap: 18px;
-    }
-
-    .nav-links {
-        gap: 18px;
-    }
 
     .page-header {
         margin: 25px 5%;
@@ -290,4 +237,9 @@ footer {
     .bike-details {
         grid-template-columns: 1fr;
     }
+
+    .motorcycle-card {
+        padding: 22px;
+    }
+
 }

@@ -1,0 +1,118 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Customer Dashboard | TVS Gyaneshwor{% endblock %}
+    </title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Shared Customer CSS -->
+    <link rel="stylesheet" href="{% static 'css/customer_base.css' %}">
+
+    <!-- Individual Page CSS -->
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- ======================================
+         SHARED CUSTOMER NAVBAR
+    ======================================= -->
+
+    <nav class="customer-navbar">
+
+        <a href="{% url 'dashboard' %}" class="customer-brand">
+
+            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
+
+            <div class="customer-brand-text">
+                <h2>TVS Gyaneshwor</h2>
+                <span>Brothers Auto Point Pvt. Ltd.</span>
+            </div>
+
+        </a>
+
+        <div class="customer-nav-links">
+
+            <a href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'my_motorcycles' %}">
+                My Motorcycles
+            </a>
+
+            <a href="{% url 'my_appointments' %}">
+                Appointments
+            </a>
+
+            <a href="{% url 'book_appointment' %}">
+                Book Service
+            </a>
+
+            <a href="{% url 'service_history' %}">
+                Service History
+            </a>
+
+            <!-- Notification Bell -->
+            <a href="{% url 'customer_notifications' %}"
+               class="notification-link"
+               aria-label="Notifications">
+
+                <span aria-hidden="true">🔔</span>
+
+                {% if unread_notification_count > 0 %}
+
+                    <span class="notification-badge">
+                        {{ unread_notification_count }}
+                    </span>
+
+                {% endif %}
+
+            </a>
+
+            <a href="{% url 'logout' %}" class="customer-logout">
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+    <!-- ======================================
+         INDIVIDUAL PAGE CONTENT
+    ======================================= -->
+
+    <main class="customer-main">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <!-- ======================================
+         SHARED FOOTER
+    ======================================= -->
+
+    <footer class="customer-footer">
+
+        <p>
+            © 2026 TVS Gyaneshwor | Brothers Auto Point Pvt. Ltd.
+        </p>
+
+        <p>
+            Motorcycle Service Management System
+        </p>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Khalti QR Payment | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_khalti_qr.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="khalti-page">
+
+    <div class="khalti-header">
+        <div>
+            <span class="khalti-eyebrow">PAYMENT MANAGEMENT</span>
+            <h1>Khalti QR Payment</h1>
+            <p>Scan the QR code to complete the service payment.</p>
+        </div>
+    </div>
+
+    <div class="khalti-payment-card">
+
+        <div class="khalti-brand">
+            <img src="{% static 'images/khalti-logo.jpg' %}" alt="Khalti">
+            <span>Secure Digital Payment</span>
+        </div>
+
+        <div class="payment-amount">
+            <span>Total Amount</span>
+            <h2>Rs. {{ payment.amount|floatformat:2 }}</h2>
+        </div>
+
+        <div class="qr-section">
+
+            <h3>Scan QR Code</h3>
+
+            <p>
+                Ask the customer to scan this QR code using
+                their phone to proceed with Khalti payment.
+            </p>
+
+            <div class="qr-image-container">
+                <img
+                    src="data:image/png;base64,{{ qr_image }}"
+                    alt="Khalti Payment QR Code"
+                >
+            </div>
+
+            <span class="qr-instruction">
+                Open Khalti and scan the QR code
+            </span>
+
+        </div>
+
+        <div class="payment-details">
+
+            <div class="detail-row">
+                <span>Service Record</span>
+                <strong>#{{ record.id }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Payment Method</span>
+                <strong>Khalti</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Payment Status</span>
+                <span class="pending-status">Awaiting Payment</span>
+            </div>
+
+        </div>
+
+        <div class="payment-notice">
+            Payment will be confirmed only after verification
+            through Khalti.
+        </div>
+
+        <a
+            href="{% url 'admin_service_bill_review' record.id %}"
+            class="back-button"
+        >
+            Back to Bill Review
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

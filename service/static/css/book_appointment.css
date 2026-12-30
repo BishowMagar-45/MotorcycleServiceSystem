@@ -1,70 +1,8 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
 
-body {
-    font-family: 'Barlow', Arial, sans-serif;
-    background: #eef3fa;
-    color: #172b4d;
-    min-height: 100vh;
-}
+/* ==========================================
+   PAGE HEADER
+========================================== */
 
-/* Navbar */
-nav {
-    background: #ffffff;
-    padding: 15px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 12px rgba(23, 43, 77, 0.06);
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.brand img {
-    width: 100px;
-    height: 48px;
-    object-fit: contain;
-}
-
-.brand-text h2 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 25px;
-    font-weight: 800;
-    color: #172b4d;
-}
-
-.brand-text span {
-    font-size: 12px;
-    color: #718096;
-}
-
-.nav-links {
-    display: flex;
-    gap: 25px;
-}
-
-.nav-links a {
-    color: #172b4d;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    transition: 0.3s;
-}
-
-.nav-links a:hover {
-    color: #0866ff;
-}
-
-/* Page heading */
 .page-header {
     background: linear-gradient(120deg, #172b4d, #0866ff);
     color: white;
@@ -82,7 +20,10 @@ nav {
     font-size: 15px;
 }
 
-/* Main container */
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
 .container {
     max-width: 650px;
     margin: 40px auto;
@@ -97,6 +38,10 @@ nav {
     border: 1px solid #e4ebf4;
     box-shadow: 0 8px 25px rgba(23, 43, 77, 0.06);
 }
+
+/* ==========================================
+   FORM HEADING
+========================================== */
 
 .form-heading {
     margin-bottom: 25px;
@@ -115,12 +60,15 @@ nav {
     font-size: 14px;
 }
 
-/* Django form fields */
-.form-fields p {
+/* ==========================================
+   DJANGO FORM FIELDS
+========================================== */
+
+.form-card form p {
     margin-bottom: 20px;
 }
 
-.form-fields label {
+.form-card form label {
     display: block;
     margin-bottom: 8px;
     font-weight: 700;
@@ -128,9 +76,9 @@ nav {
     color: #172b4d;
 }
 
-.form-fields input,
-.form-fields select,
-.form-fields textarea {
+.form-card form input:not([type="checkbox"]):not([type="radio"]),
+.form-card form select,
+.form-card form textarea {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #dce5f0;
@@ -143,25 +91,26 @@ nav {
     transition: 0.3s;
 }
 
-.form-fields input:focus,
-.form-fields select:focus,
-.form-fields textarea:focus {
+.form-card form input:focus,
+.form-card form select:focus,
+.form-card form textarea:focus {
     border-color: #0866ff;
     background: #ffffff;
     box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.1);
 }
 
-.form-fields textarea {
+.form-card form textarea {
     resize: vertical;
     min-height: 100px;
 }
 
-.form-fields input[type="checkbox"] {
+.form-card form input[type="checkbox"],
+.form-card form input[type="radio"] {
     width: auto;
-    box-shadow: none;
+    margin-right: 6px;
 }
 
-.form-fields .helptext {
+.form-card form .helptext {
     display: block;
     margin-top: 5px;
     color: #718096;
@@ -175,8 +124,11 @@ nav {
     margin-bottom: 7px;
 }
 
-/* Buttons */
-.submit-btn {
+/* ==========================================
+   SUBMIT BUTTON
+========================================== */
+
+.submit-button {
     width: 100%;
     padding: 14px;
     background: linear-gradient(120deg, #0866ff, #0754d1);
@@ -191,10 +143,14 @@ nav {
     margin-top: 8px;
 }
 
-.submit-btn:hover {
+.submit-button:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(8, 102, 255, 0.25);
 }
+
+/* ==========================================
+   BACK LINK
+========================================== */
 
 .back-link {
     display: block;
@@ -210,43 +166,11 @@ nav {
     text-decoration: underline;
 }
 
-/* Footer */
-footer {
-    background: #101b2d;
-    color: #aab6c8;
-    text-align: center;
-    padding: 20px;
-    margin-top: 60px;
-    font-size: 13px;
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
 
 @media (max-width: 600px) {
-    nav {
-        padding: 15px 5%;
-    }
-
-    .brand img {
-        width: 75px;
-    }
-
-    .brand-text h2 {
-        font-size: 21px;
-    }
-
-    .nav-links {
-        gap: 15px;
-    }
 
     .page-header {
         padding: 30px 5%;

@@ -1,0 +1,242 @@
+
+/* ==========================================
+   CUSTOMER SHARED BASE STYLING
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Barlow', Arial, sans-serif;
+    background: #eef3fa;
+    color: #172b4d;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================
+   NAVBAR
+========================================== */
+
+.customer-navbar {
+    background: #ffffff;
+    padding: 15px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(23, 43, 77, 0.06);
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.customer-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+}
+
+.customer-brand img {
+    width: 100px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.customer-brand-text h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: #172b4d;
+}
+
+.customer-brand-text span {
+    font-size: 12px;
+    color: #718096;
+}
+
+/* ==========================================
+   NAVIGATION LINKS
+========================================== */
+
+.customer-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.customer-nav-links a {
+    color: #172b4d;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.customer-nav-links a:hover {
+    color: #0866ff;
+}
+
+/* ==========================================
+   NOTIFICATION BELL
+========================================== */
+
+.notification-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #f0f5ff;
+    color: #0866ff !important;
+    font-size: 21px !important;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.notification-link:hover {
+    background: #e0ebff;
+    transform: translateY(-2px);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -7px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e53935;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* ==========================================
+   LOGOUT LINK
+========================================== */
+
+.customer-logout {
+    background: #0866ff;
+    color: #ffffff !important;
+    padding: 10px 18px;
+    border-radius: 7px;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.customer-logout:hover {
+    background: #0754d1;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+.customer-main {
+    flex: 1;
+    width: 100%;
+}
+
+/* ==========================================
+   SHARED FOOTER
+========================================== */
+
+.customer-footer {
+    background: #101b2d;
+    color: #aab6c8;
+    text-align: center;
+    padding: 20px 15px;
+    margin-top: 55px;
+    font-size: 13px;
+}
+
+.customer-footer p {
+    line-height: 1.8;
+}
+
+/* ==========================================
+   SHARED ANIMATION
+========================================== */
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   TABLET RESPONSIVE
+========================================== */
+
+@media (max-width: 850px) {
+
+    .customer-navbar {
+        padding: 15px 5%;
+    }
+
+    .customer-nav-links {
+        gap: 15px;
+    }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .customer-navbar {
+        padding: 13px 5%;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .customer-brand img {
+        width: 75px;
+        height: 45px;
+    }
+
+    .customer-brand-text h2 {
+        font-size: 21px;
+    }
+
+    .customer-brand-text span {
+        font-size: 11px;
+    }
+
+    .customer-nav-links {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .customer-nav-links a {
+        font-size: 12px;
+    }
+
+    .customer-logout {
+        padding: 8px 12px;
+    }
+
+    .notification-link {
+        width: 34px;
+        height: 34px;
+    }
+}

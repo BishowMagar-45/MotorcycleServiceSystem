@@ -1,0 +1,76 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Edit Spare Part | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/spare_part_form.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="spare-form-container">
+
+    <div class="form-heading">
+        <h1>Edit Spare Part</h1>
+        <p>Update the details of {{ part.name }}.</p>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="form-note">
+                Stock quantity cannot be changed here. Use stock management
+                to record inventory movements.
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-btn">
+                    Update Spare Part
+                </button>
+
+                <a href="{% url 'admin_spare_parts' %}" class="cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

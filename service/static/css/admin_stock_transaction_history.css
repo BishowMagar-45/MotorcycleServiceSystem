@@ -1,0 +1,338 @@
+
+/* ==========================================
+   STOCK TRANSACTION HISTORY
+========================================== */
+
+.stock-history-container {
+    width: 100%;
+}
+
+/* PAGE HEADING */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    color: #172554;
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.back-btn {
+    background: #475569;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.back-btn:hover {
+    background: #334155;
+}
+
+/* SEARCH AND FILTERS */
+
+.filter-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-form input,
+.filter-form select {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #334155;
+    background: white;
+    outline: none;
+}
+
+.filter-form input[name="q"] {
+    flex: 1;
+    min-width: 210px;
+}
+
+.filter-form select {
+    min-width: 175px;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    border-color: #2563eb;
+}
+
+.date-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.date-filter label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.date-filter input {
+    width: 145px;
+}
+
+.search-btn,
+.reset-btn {
+    height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.search-btn:hover {
+    background: #1d4ed8;
+}
+
+.reset-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.reset-btn:hover {
+    background: #cbd5e1;
+}
+
+/* HISTORY CARD */
+
+.history-card {
+    background: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.table-heading h2 {
+    color: #172554;
+    font-size: 19px;
+}
+
+.table-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* DATE GROUP */
+
+.date-group {
+    margin-bottom: 30px;
+}
+
+.date-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 14px 18px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+.date-heading h3 {
+    color: #1e3a8a;
+    font-size: 15px;
+}
+
+.date-heading span {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+thead {
+    background: #f8fafc;
+}
+
+th {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+td {
+    color: #334155;
+    font-size: 13px;
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.part-name {
+    color: #172554;
+    font-weight: 600;
+}
+
+.reason-cell {
+    min-width: 150px;
+    max-width: 220px;
+    overflow-wrap: anywhere;
+}
+
+.date-cell {
+    white-space: nowrap;
+    color: #64748b;
+}
+
+/* TRANSACTION BADGES */
+
+.transaction-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.transaction-badge.stock_in {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.transaction-badge.stock_used {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.transaction-badge.adjustment {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.transaction-badge.reversal {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+/* EMPTY STATE */
+
+.empty-message {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.empty-message h3 {
+    color: #172554;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.empty-message p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-form input,
+    .filter-form select,
+    .date-filter input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .date-filter {
+        width: 100%;
+    }
+
+    .search-btn,
+    .reset-btn {
+        width: 100%;
+    }
+
+    .history-card {
+        padding: 15px;
+    }
+
+    .date-heading h3 {
+        font-size: 13px;
+    }
+}

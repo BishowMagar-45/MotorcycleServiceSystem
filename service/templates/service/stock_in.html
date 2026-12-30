@@ -1,0 +1,129 @@
+
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Stock In | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/stock_in.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="stock-in-container">
+
+    <!-- PAGE HEADING -->
+    <div class="stock-in-heading">
+        <div>
+            <span class="stock-in-eyebrow">INVENTORY MANAGEMENT</span>
+            <h1>Add Stock</h1>
+            <p>Record newly received spare parts and update your inventory.</p>
+        </div>
+
+        <a href="{% url 'admin_spare_parts' %}" class="stock-back-btn">
+            <span>&larr;</span> Back to Inventory
+        </a>
+    </div>
+
+    <!-- STOCK FORM CARD -->
+    <div class="stock-form-card">
+
+        <div class="stock-card-heading">
+            <div>
+                <h2>Stock Details</h2>
+                <p>Complete the information below.</p>
+            </div>
+
+            <span class="stock-type-badge">Stock Addition</span>
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <!-- GENERAL ERRORS -->
+            {% if form.non_field_errors %}
+                <div class="stock-form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="stock-form-group">
+
+                <label for="{{ form.spare_part.id_for_label }}">
+                    Select Spare Part <span>*</span>
+                </label>
+
+                {{ form.spare_part }}
+
+                {% if form.spare_part.errors %}
+                    <div class="stock-field-error">
+                        {{ form.spare_part.errors }}
+                    </div>
+                {% endif %}
+
+                <small>Select the spare part you have received.</small>
+
+            </div>
+
+            <div class="stock-form-group">
+
+                <label for="{{ form.quantity.id_for_label }}">
+                    Quantity Received <span>*</span>
+                </label>
+
+                {{ form.quantity }}
+
+                {% if form.quantity.errors %}
+                    <div class="stock-field-error">
+                        {{ form.quantity.errors }}
+                    </div>
+                {% endif %}
+
+                <small>Enter the number of units added to inventory.</small>
+
+            </div>
+
+            <div class="stock-form-group">
+
+                <label for="{{ form.reason.id_for_label }}">
+                    Reason for Stock Addition <span>*</span>
+                </label>
+
+                {{ form.reason }}
+
+                {% if form.reason.errors %}
+                    <div class="stock-field-error">
+                        {{ form.reason.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- FORM ACTIONS -->
+            <div class="stock-form-actions">
+
+                <button type="submit" class="stock-submit-btn">
+                    <span>+</span> Add Stock
+                </button>
+
+                <a href="{% url 'admin_spare_parts' %}"
+                   class="stock-cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+            <p class="stock-form-footer">
+                <span>*</span> Required fields
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,72 +1,49 @@
 
+{% extends 'service/base_customer.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Appointment | TVS Gyaneshwor</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+{% block title %}Book Appointment | TVS Gyaneshwor{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'css/book_appointment.css' %}">
-</head>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/book_appointment.css' %}">
+{% endblock %}
 
-<body>
+{% block content %}
 
-    <nav>
-        <div class="brand">
-            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
+<!-- PAGE HEADER -->
+<section class="page-header">
+    <h1>Book Service Appointment</h1>
+    <p>Schedule your motorcycle servicing with TVS Gyaneshwor.</p>
+</section>
 
-            <div class="brand-text">
-                <h2>TVS Gyaneshwor</h2>
-                <span>Brothers Auto Point Pvt. Ltd.</span>
-            </div>
+<!-- BOOKING FORM -->
+<div class="container">
+
+    <div class="form-card">
+
+        <div class="form-heading">
+            <h2>Appointment Details</h2>
+            <p>Fill in the information below to book your service.</p>
         </div>
 
-        <div class="nav-links">
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-            <a href="{% url 'logout' %}">Logout</a>
-        </div>
-    </nav>
+        <form method="POST">
 
-    <section class="page-header">
-        <h1>Book Your Service Appointment</h1>
-        <p>Schedule your motorcycle service with TVS Gyaneshwor.</p>
-    </section>
+            {% csrf_token %}
 
-    <div class="container">
+            {{ form.as_p }}
 
-        <div class="form-card">
+            <button type="submit" class="submit-button">
+                Book Appointment
+            </button>
 
-            <div class="form-heading">
-                <h2>Appointment Details</h2>
-                <p>Please fill in the details below to book your service.</p>
-            </div>
+        </form>
 
-            <form method="POST">
-                {% csrf_token %}
-
-                <div class="form-fields">
-                    {{ form.as_p }}
-                </div>
-
-                <button type="submit" class="submit-btn">
-                    Book Appointment
-                </button>
-            </form>
-
-            <a href="{% url 'dashboard' %}" class="back-link">
-                ← Back to Dashboard
-            </a>
-
-        </div>
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
 
     </div>
 
-    <footer>
-        © 2026 TVS Gyaneshwor | Brothers Auto Point Pvt. Ltd.
-    </footer>
+</div>
 
-</body>
-</html>
+{% endblock %}

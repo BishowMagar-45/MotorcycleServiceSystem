@@ -1,0 +1,188 @@
+.khalti-page {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+}
+
+.khalti-header {
+    margin-bottom: 25px;
+}
+
+.khalti-eyebrow {
+    color: #6d28d9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.khalti-header h1 {
+    font-size: 28px;
+    margin: 8px 0;
+    color: #202033;
+}
+
+.khalti-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.khalti-payment-card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+    text-align: center;
+}
+
+.khalti-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.khalti-brand img {
+    width: 125px;
+    height: auto;
+    object-fit: contain;
+}
+
+.khalti-brand span {
+    font-size: 12px;
+    color: #888;
+}
+
+.payment-amount {
+    padding: 20px;
+    background: #f7f3ff;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.payment-amount span {
+    color: #777;
+    font-size: 13px;
+}
+
+.payment-amount h2 {
+    color: #5b21b6;
+    font-size: 30px;
+    margin: 8px 0 0;
+}
+
+.qr-section h3 {
+    color: #25243a;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.qr-section p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.qr-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    width: fit-content;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+}
+
+.qr-image-container img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+}
+
+.qr-instruction {
+    display: block;
+    margin-top: 14px;
+    color: #666;
+    font-size: 12px;
+}
+
+.payment-details {
+    margin-top: 30px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    text-align: left;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 13px;
+}
+
+.detail-row > span:first-child {
+    color: #777;
+}
+
+.detail-row strong {
+    color: #25243a;
+}
+
+.pending-status {
+    color: #b7791f;
+    background: #fff7e6;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.payment-notice {
+    margin-top: 20px;
+    padding: 12px;
+    background: #f5f5ff;
+    color: #5b21b6;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.back-button {
+    display: block;
+    margin-top: 22px;
+    padding: 13px;
+    background: #f1f1f5;
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.back-button:hover {
+    background: #e5e5ec;
+}
+
+@media (max-width: 500px) {
+    .khalti-payment-card {
+        padding: 22px 16px;
+    }
+
+    .qr-image-container img {
+        width: 190px;
+        height: 190px;
+    }
+
+    .payment-amount h2 {
+        font-size: 25px;
+    }
+}

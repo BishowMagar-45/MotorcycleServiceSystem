@@ -592,3 +592,151 @@
     }
 
 }
+
+/* ==========================================
+   INVOICE HISTORY SECTION
+========================================== */
+
+.invoice-history-section {
+    margin-top: 22px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.invoice-history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.invoice-history-heading h4 {
+    color: #172554;
+    font-size: 14px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.invoice-history-heading p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.invoice-paid-badge,
+.invoice-unavailable-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.invoice-paid-badge {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.invoice-unavailable-badge {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.invoice-history-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 14px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.invoice-number {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.invoice-number span {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+
+.invoice-number strong {
+    color: #172554;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.invoice-history-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.invoice-view-btn,
+.invoice-download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.invoice-view-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.invoice-view-btn:hover {
+    background: #1d4ed8;
+}
+
+.invoice-download-btn {
+    background: #172554;
+    color: white;
+}
+
+.invoice-download-btn:hover {
+    background: #1e3a8a;
+}
+
+.invoice-unavailable-message {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE INVOICE SECTION */
+
+@media (max-width: 550px) {
+
+    .invoice-history-details {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .invoice-history-actions {
+        flex-direction: column;
+    }
+
+    .invoice-view-btn,
+    .invoice-download-btn {
+        width: 100%;
+    }
+
+}

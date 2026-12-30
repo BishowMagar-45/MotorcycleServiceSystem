@@ -1,76 +1,5 @@
 
 /* ==========================================
-   GENERAL
-========================================== */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Barlow', sans-serif;
-    background: #f4f7fc;
-    color: #172b4d;
-}
-
-/* ==========================================
-   NAVBAR
-========================================== */
-
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 7%;
-    background: white;
-    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.brand img {
-    width: 55px;
-    height: 55px;
-    object-fit: contain;
-}
-
-.brand-text h2 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 24px;
-    color: #0866ff;
-}
-
-.brand-text span {
-    font-size: 12px;
-    color: #718096;
-}
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-}
-
-.nav-links a {
-    text-decoration: none;
-    color: #172b4d;
-    font-weight: 600;
-}
-
-.nav-links .logout {
-    background: #0866ff;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 7px;
-}
-
-/* ==========================================
    PAGE HEADER
 ========================================== */
 
@@ -122,6 +51,7 @@ nav {
 .section-heading p {
     color: #718096;
     font-size: 14px;
+    line-height: 1.6;
 }
 
 /* ==========================================
@@ -145,14 +75,14 @@ nav {
 }
 
 /* ==========================================
-   DROPDOWN SUMMARY - FOUR COLUMNS
+   DROPDOWN SUMMARY
 ========================================== */
 
 .history-summary {
     list-style: none;
     cursor: pointer;
-
     display: grid;
+
     grid-template-columns:
         minmax(200px, 1.3fr)
         minmax(140px, 0.8fr)
@@ -169,7 +99,7 @@ nav {
 }
 
 /* ==========================================
-   MOTORCYCLE
+   MOTORCYCLE INFORMATION
 ========================================== */
 
 .summary-bike {
@@ -208,7 +138,7 @@ nav {
 }
 
 /* ==========================================
-   SERVICE DATE AND SERVICE TYPE
+   SERVICE DATE AND TYPE
 ========================================== */
 
 .summary-service {
@@ -236,7 +166,7 @@ nav {
 }
 
 /* ==========================================
-   STATUS AND ARROW
+   STATUS AND DROPDOWN ARROW
 ========================================== */
 
 .summary-right {
@@ -292,6 +222,7 @@ nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 22px;
 }
 
@@ -308,6 +239,10 @@ nav {
     font-size: 11px;
     font-weight: 700;
 }
+
+/* ==========================================
+   SERVICE DETAILS GRID
+========================================== */
 
 .details {
     display: grid;
@@ -336,6 +271,107 @@ nav {
     font-size: 14px;
     line-height: 1.6;
     overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   CUSTOMER PAYMENT INVOICE
+========================================== */
+
+.history-invoice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-top: 25px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #dce8f8;
+    border-left: 4px solid #0866ff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(23, 43, 77, 0.04);
+}
+
+/* INVOICE INFORMATION */
+
+.invoice-info {
+    min-width: 0;
+}
+
+.invoice-info h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 21px;
+    color: #172b4d;
+    margin-bottom: 10px;
+}
+
+.invoice-info p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.invoice-info p:last-child {
+    color: #16803c;
+    font-weight: 700;
+}
+
+/* INVOICE BUTTONS */
+
+.invoice-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.invoice-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.25s, transform 0.25s,
+                box-shadow 0.25s;
+}
+
+/* VIEW INVOICE */
+
+.invoice-actions a:first-child {
+    background: #0866ff;
+    color: #ffffff;
+    border: 1px solid #0866ff;
+}
+
+.invoice-actions a:first-child:hover {
+    background: #0754d8;
+    box-shadow: 0 5px 12px rgba(8, 102, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* DOWNLOAD INVOICE */
+
+.invoice-actions a:last-child {
+    background: #16803c;
+    color: #ffffff;
+    border: 1px solid #16803c;
+}
+
+.invoice-actions a:last-child:hover {
+    background: #116b31;
+    box-shadow: 0 5px 12px rgba(22, 128, 60, 0.2);
+    transform: translateY(-2px);
+}
+
+.invoice-actions a:focus-visible {
+    outline: 3px solid #9bbfff;
+    outline-offset: 3px;
 }
 
 /* ==========================================
@@ -368,38 +404,25 @@ nav {
 }
 
 /* ==========================================
-   BACK LINK
+   BACK TO DASHBOARD
 ========================================== */
 
 .back-link {
-    display: inline-block;
-    margin-top: 25px;
+    display: block;
+    text-align: center;
+    margin-top: 30px;
     text-decoration: none;
     color: #0866ff;
     font-weight: 700;
     font-size: 14px;
 }
 
-/* ==========================================
-   FOOTER
-========================================== */
-
-footer {
-    background: #10213d;
-    color: white;
-    text-align: center;
-    padding: 25px 15px;
-    margin-top: 60px;
-}
-
-footer p {
-    font-size: 13px;
-    line-height: 1.8;
-    opacity: 0.85;
+.back-link:hover {
+    text-decoration: underline;
 }
 
 /* ==========================================
-   TABLET
+   TABLET RESPONSIVE
 ========================================== */
 
 @media (max-width: 950px) {
@@ -421,42 +444,26 @@ footer p {
         grid-column: 2;
         grid-row: 1;
     }
+
+    .history-invoice {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .invoice-actions {
+        width: 100%;
+    }
+
+    .invoice-actions a {
+        flex: 1;
+    }
 }
 
 /* ==========================================
-   MOBILE
+   MOBILE RESPONSIVE
 ========================================== */
 
 @media (max-width: 650px) {
-
-    nav {
-        padding: 13px 5%;
-    }
-
-    .brand img {
-        width: 43px;
-        height: 43px;
-    }
-
-    .brand-text h2 {
-        font-size: 20px;
-    }
-
-    .brand-text span {
-        font-size: 10px;
-    }
-
-    .nav-links {
-        gap: 12px;
-    }
-
-    .nav-links a {
-        font-size: 12px;
-    }
-
-    .nav-links .logout {
-        padding: 8px 12px;
-    }
 
     .page-header {
         padding: 40px 6%;
@@ -497,6 +504,24 @@ footer p {
     .history-content {
         padding: 18px;
     }
+
+    /* MOBILE INVOICE */
+
+    .history-invoice {
+        padding: 17px;
+        gap: 18px;
+    }
+
+    .invoice-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .invoice-actions a {
+        width: 100%;
+        min-height: 46px;
+    }
 }
 
 /* ==========================================
@@ -519,7 +544,14 @@ footer p {
 
     .history-heading {
         align-items: flex-start;
-        gap: 10px;
         flex-direction: column;
+    }
+
+    .invoice-info h4 {
+        font-size: 19px;
+    }
+
+    .invoice-actions a {
+        font-size: 12px;
     }
 }

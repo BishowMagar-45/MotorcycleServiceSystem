@@ -1,78 +1,5 @@
 
 /* ==========================================
-   GENERAL
-========================================== */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Barlow', Arial, sans-serif;
-    background: #eef3fa;
-    color: #172b4d;
-    min-height: 100vh;
-}
-
-/* ==========================================
-   NAVBAR
-========================================== */
-
-nav {
-    background: #ffffff;
-    padding: 15px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 12px rgba(23, 43, 77, 0.06);
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.brand img {
-    width: 100px;
-    height: 48px;
-    object-fit: contain;
-}
-
-.brand-text h2 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 25px;
-    font-weight: 800;
-    color: #172b4d;
-}
-
-.brand-text span {
-    font-size: 12px;
-    color: #718096;
-}
-
-.nav-links {
-    display: flex;
-    gap: 25px;
-}
-
-.nav-links a {
-    color: #172b4d;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    transition: 0.3s;
-}
-
-.nav-links a:hover {
-    color: #0866ff;
-}
-
-/* ==========================================
    PAGE HEADER
 ========================================== */
 
@@ -162,7 +89,6 @@ nav {
 .appointment-summary {
     list-style: none;
     cursor: pointer;
-
     display: grid;
 
     grid-template-columns:
@@ -414,22 +340,16 @@ nav {
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     background: #fff;
     color: #dc2626;
-
     border: 1px solid #fecaca;
     border-radius: 8px;
-
     padding: 11px 20px;
-
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.2px;
-
     cursor: pointer;
-
     transition: all 0.25s ease;
 }
 
@@ -498,35 +418,6 @@ nav {
 }
 
 /* ==========================================
-   FOOTER
-========================================== */
-
-footer {
-    background: #101b2d;
-    color: #aab6c8;
-    text-align: center;
-    padding: 20px;
-    margin-top: 55px;
-    font-size: 13px;
-}
-
-/* ==========================================
-   ANIMATION
-========================================== */
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ==========================================
    TABLET RESPONSIVE
 ========================================== */
 
@@ -552,22 +443,6 @@ footer {
 ========================================== */
 
 @media (max-width: 600px) {
-
-    nav {
-        padding: 15px 5%;
-    }
-
-    .brand img {
-        width: 75px;
-    }
-
-    .brand-text h2 {
-        font-size: 21px;
-    }
-
-    .nav-links {
-        gap: 15px;
-    }
 
     .page-header {
         padding: 30px 5%;
@@ -612,9 +487,5 @@ footer {
 
     .problem-item {
         grid-column: auto;
-    }
-
-    .appointment-card {
-        padding: 18px;
     }
 }

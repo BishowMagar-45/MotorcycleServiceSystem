@@ -1,133 +1,106 @@
+
+{% extends 'service/base_customer.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Motorcycles | TVS Gyaneshwor</title>
+{% block title %}My Motorcycles | TVS Gyaneshwor{% endblock %}
 
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/my_motorcycles.css' %}">
-    
-        
-</head>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/my_motorcycles.css' %}">
+{% endblock %}
 
-<body>
+{% block content %}
 
-    <!-- NAVBAR -->
-    <nav>
+<!-- PAGE HEADER -->
+<section class="page-header">
 
-        <div class="brand">
-            <img src="{% static 'images/tvs-logo.jpg' %}" alt="TVS Logo">
+    <span>CUSTOMER SERVICES</span>
 
-            <div class="brand-text">
-                <h2>TVS Gyaneshwor</h2>
-                <span>Brothers Auto Point Pvt. Ltd.</span>
-            </div>
+    <h1>My Motorcycles 🏍️</h1>
+
+    <p>
+        Manage your registered motorcycles and keep
+        their important information in one place.
+    </p>
+
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Registered Motorcycles</h2>
+            <p>View your motorcycle information below.</p>
         </div>
 
-        <div class="nav-links">
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-            <a href="{% url 'logout' %}" class="logout">Logout</a>
-        </div>
+        <a href="{% url 'add_motorcycle' %}" class="add-button">
+            + Register New Motorcycle
+        </a>
 
-    </nav>
+    </div>
 
-    <!-- PAGE HEADER -->
-    <section class="page-header">
+    <!-- MOTORCYCLE LIST -->
+    <div class="motorcycle-grid">
 
-        <span>CUSTOMER SERVICES</span>
+        {% for motorcycle in motorcycles %}
 
-        <h1>My Motorcycles 🏍️</h1>
+            <div class="motorcycle-card">
 
-        <p>
-            Manage your registered motorcycles and keep
-            their important information in one place.
-        </p>
+                <div class="bike-icon">🏍️</div>
 
-    </section>
+                <h3>
+                    {{ motorcycle.brand }} {{ motorcycle.model }}
+                </h3>
 
-    <!-- MAIN CONTENT -->
-    <div class="container">
+                <div class="bike-details">
 
-        <div class="section-heading">
+                    <div class="detail">
+                        <strong>REGISTRATION NUMBER</strong>
+                        <p>{{ motorcycle.registration_number }}</p>
+                    </div>
 
-            <div>
-                <h2>Registered Motorcycles</h2>
-                <p>View your motorcycle information below.</p>
-            </div>
+                    <div class="detail">
+                        <strong>ENGINE NUMBER</strong>
+                        <p>{{ motorcycle.engine_number }}</p>
+                    </div>
 
-            <a href="{% url 'add_motorcycle' %}" class="add-button">
-                + Register New Motorcycle
-            </a>
-
-        </div>
-
-        <!-- MOTORCYCLE LIST -->
-        <div class="motorcycle-grid">
-
-            {% for motorcycle in motorcycles %}
-
-                <div class="motorcycle-card">
-
-                    <div class="bike-icon">🏍️</div>
-
-                    <h3>
-                        {{ motorcycle.brand }} {{ motorcycle.model }}
-                    </h3>
-
-                    <div class="bike-details">
-
-                        <div class="detail">
-                            <strong>REGISTRATION NUMBER</strong>
-                            <p>{{ motorcycle.registration_number }}</p>
-                        </div>
-
-                        <div class="detail">
-                            <strong>ENGINE NUMBER</strong>
-                            <p>{{ motorcycle.engine_number }}</p>
-                        </div>
-
-                        <div class="detail">
-                            <strong>CURRENT KILOMETERS</strong>
-                            <p>{{ motorcycle.current_km }} KM</p>
-                        </div>
-
+                    <div class="detail">
+                        <strong>CURRENT KILOMETERS</strong>
+                        <p>{{ motorcycle.current_km }} KM</p>
                     </div>
 
                 </div>
 
-            {% empty %}
+            </div>
 
-                <div class="empty-message">
+        {% empty %}
 
-                    <div class="empty-icon">🏍️</div>
+            <div class="empty-message">
 
-                    <h3>No Motorcycles Registered Yet</h3>
+                <div class="empty-icon">🏍️</div>
 
-                    <p>
-                        You haven't added any motorcycles to your account.
-                        Register your motorcycle to get started.
-                    </p>
+                <h3>No Motorcycles Registered Yet</h3>
 
-                    <a href="{% url 'add_motorcycle' %}" class="add-button">
-                        + Register Motorcycle
-                    </a>
+                <p>
+                    You haven't added any motorcycles to your account.
+                    Register your motorcycle to get started.
+                </p>
 
-                </div>
+                <a href="{% url 'add_motorcycle' %}" class="add-button">
+                    + Register Motorcycle
+                </a>
 
-            {% endfor %}
+            </div>
+
+        {% endfor %}
 
         </div>
 
-    </div>
+    <a href="{% url 'dashboard' %}" class="back-link">
+        ← Back to Dashboard
+    </a>
 
-    <!-- FOOTER -->
-    <footer>
-        <p>© 2026 Brothers Auto Point Pvt. Ltd. | TVS Gyaneshwor</p>
-        <p>Motorcycle Service Management System</p>
-    </footer>
+</div>
 
-</body>
-</html>
+{% endblock %}

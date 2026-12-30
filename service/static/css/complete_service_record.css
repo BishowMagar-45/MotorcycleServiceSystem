@@ -1,10 +1,4 @@
-
-/* ==========================================
-   COMPLETE SERVICE RECORD - ADMIN DESIGN
-========================================== */
-
 /* Main Page */
-
 .csr-page {
     width: 100%;
     max-width: 1100px;
@@ -171,40 +165,6 @@
 
 .csr-full {
     grid-column: 1 / -1;
-}
-
-/* Information Message */
-
-.csr-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    margin-bottom: 23px;
-    background: #eff6ff;
-    border: 1px solid #dbeafe;
-    border-radius: 8px;
-}
-
-.csr-info-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #2563eb;
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.csr-info p {
-    margin: 0;
-    color: #1e40af;
-    font-size: 12px;
-    line-height: 1.7;
 }
 
 /* Form Fields */
@@ -393,4 +353,118 @@
     .csr-cancel-btn {
         width: 100%;
     }
+}
+
+
+/* ==========================================
+   SPARE PARTS SECTION
+========================================== */
+
+/* Individual Spare Part Row */
+
+.csr-part-row {
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.csr-part-row:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.035);
+}
+
+/* Spare Part Heading */
+
+.csr-part-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.csr-part-heading strong {
+    color: #1e40af;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* Remove Button */
+
+.csr-remove-part {
+    padding: 7px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.csr-remove-part:hover {
+    background: #fee2e2;
+    border-color: #f87171;
+    color: #b91c1c;
+}
+
+/* Add Another Part Button */
+
+.csr-add-part {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    padding: 11px 17px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.csr-add-part:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+/* Hidden Django DELETE Checkbox */
+
+.csr-part-row input[type="checkbox"] {
+    display: none;
+}
+
+/* Spare Part Form Errors */
+
+.csr-part-row .errorlist {
+    margin-top: 7px;
+}
+
+/* Responsive Spare Parts */
+
+@media (max-width: 550px) {
+
+    .csr-part-row {
+        padding: 16px 13px;
+    }
+
+    .csr-part-heading {
+        align-items: center;
+    }
+
+    .csr-add-part {
+        width: 100%;
+    }
+
 }

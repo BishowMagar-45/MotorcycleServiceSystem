@@ -1,0 +1,613 @@
+.bill-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    box-sizing: border-box;
+}
+
+.bill-container * {
+    box-sizing: border-box;
+}
+
+/* PAGE HEADING */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.bill-eyebrow {
+    display: inline-block;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.page-heading h1 {
+    color: #172554;
+    font-size: 28px;
+    margin: 0 0 8px;
+    font-weight: 750;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.back-btn {
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 12px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.back-btn:hover {
+    background: #c7d2fe;
+}
+
+/* MAIN CARDS */
+
+.bill-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.035);
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: #172554;
+    font-size: 17px;
+    margin: 0;
+    font-weight: 750;
+}
+
+/* CUSTOMER INFORMATION */
+
+.bill-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.bill-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.bill-detail strong {
+    color: #64748b;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.bill-detail span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* CHARGE ROWS */
+
+.charge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.charge-row strong {
+    color: #334155;
+    font-size: 14px;
+}
+
+.charge-row p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.charge-row > span {
+    color: #172554;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ADDITIONAL CHARGE */
+
+.additional-charge-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 20px;
+    margin-top: 23px;
+}
+
+.additional-charge-section h3 {
+    color: #172554;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.additional-charge-section > p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+}
+
+.form-group input:disabled,
+.form-group textarea:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+/* FORM ERRORS */
+
+.field-error {
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.form-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+/* TOTAL */
+
+.bill-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 22px 0;
+    margin-top: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.bill-total span {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.bill-total strong {
+    color: #166534;
+    font-size: 23px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* PAYMENT STATUS */
+
+.payment-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+}
+
+.payment-status-row > span:first-child {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.payment-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.payment-status.unpaid {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* ACTION BUTTONS */
+
+.bill-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.save-bill-btn,
+.cancel-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+.save-bill-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.save-bill-btn:hover {
+    background: #1d4ed8;
+}
+
+.cancel-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.cancel-btn:hover {
+    background: #cbd5e1;
+}
+
+/* LOCKED NOTICE */
+
+.locked-notice {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .bill-card {
+        padding: 18px;
+    }
+
+    .bill-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bill-total strong {
+        font-size: 19px;
+    }
+
+    .bill-actions {
+        flex-direction: column;
+    }
+
+    .save-bill-btn,
+    .cancel-btn {
+        width: 100%;
+    }
+}
+
+/* SUCCESS MESSAGE */
+
+.bill-success-message {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* PAYMENT METHOD BUTTONS */
+
+.bill-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.cash-payment-btn,
+.khalti-payment-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cash-payment-btn {
+    background: #15803d;
+    color: white;
+}
+
+.cash-payment-btn:hover {
+    background: #166534;
+}
+
+.payment-method-icon img {
+    width: 200px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.khalti-card:hover {
+    border-color: #7e22ce;
+    box-shadow: 0 4px 14px rgba(126, 34, 206, 0.12);
+}
+
+.khalti-brand img {
+    width: 150px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.khalti-payment-btn {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.khalti-payment-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .cash-payment-btn,
+    .khalti-payment-btn {
+        width: 100%;
+    }
+}
+
+.payment-status.paid {
+    background: #dcfce7;
+    color: #166534;
+}
+
+
+/* ==========================================
+   PAYMENT METHOD SELECTION
+========================================== */
+
+.payment-method-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.payment-method-heading {
+    margin-bottom: 20px;
+}
+
+.payment-method-heading h3 {
+    color: #172554;
+    font-size: 18px;
+    margin: 0 0 7px;
+}
+
+.payment-method-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.payment-method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.payment-method-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 190px;
+    padding: 22px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cash-card:hover {
+    border-color: #16a34a;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.10);
+}
+
+.payment-icon {
+    font-size: 36px;
+}
+
+.payment-method-name {
+    color: #172554;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.payment-method-description {
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+.payment-method-label {
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.cash-label {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* KHALTI WORDMARK */
+
+.khalti-logo {
+    color: #6d28d9;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.khalti-label {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.khalti-card:disabled {
+    background: #fafafa;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .payment-method-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-method-card {
+        min-height: 165px;
+    }
+}
+
+
+/* ==========================================
+   FINAL INVOICE DOWNLOAD
+========================================== */
+
+.invoice-download-section {
+    margin-top: 20px;
+    padding: 22px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+}
+
+.invoice-download-section h3 {
+    color: #166534;
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.invoice-download-section p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 17px;
+    line-height: 1.6;
+}
+
+.invoice-download-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #166534;
+    color: white;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.invoice-download-btn:hover {
+    background: #14532d;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+    .invoice-download-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

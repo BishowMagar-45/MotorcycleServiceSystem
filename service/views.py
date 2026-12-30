@@ -1,30 +1,69 @@
 from datetime import datetime, timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
-from django.db import transaction
-from django.db.models import Q
+from django.db import transaction, IntegrityError
+from django.db.models import Q, F
 from itertools import groupby
+from django.utils.dateparse import parse_date
+from .trie import SparePartTrie
+from django.urls import reverse
+from django.conf import settings
+
+import json, base64, io, qrcode
+import urllib.request
+import urllib.error
 
 from .forms import (
     CustomerRegistrationForm,
     MotorcycleForm,
     AppointmentForm,
     ServiceRecordForm,
-    ServiceCompletionForm
+    ServiceCompletionForm,
+    SparePartForm,
+    StockInForm,
+    StockAdjustmentForm,
+    ServicePartFormSet,
+    ServiceBillReviewForm,
 )
 
 from .models import (
     Customer,
     Motorcycle,
     Appointment,
-    ServiceRecord
+    ServiceRecord,
+    SparePart,
+    ServicePart,
+    StockTransaction,
+    ServicePaymentSummary,
+    Payment,
+    Invoice,
+    Notification,
 )
 
+#imports for the pdf geenration
+from io import BytesIO
+from django.core.files.base import ContentFile
+from html import escape
 
+from django.http import HttpResponse
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 
 # ==========================================
@@ -106,6 +145,7 @@ def customer_logout(request):
     return redirect('home')
 
 
+
 # ==========================================
 # DASHBOARD
 # ==========================================
@@ -113,16 +153,84 @@ def customer_logout(request):
 @login_required(login_url='login')
 def customer_dashboard(request):
 
+    # Staff members should see the admin dashboard.
     if request.user.is_staff:
-        return render(request, 'service/admin_dashboard.html')
+        return render(
+            request,
+            'service/admin_dashboard.html'
+        )
 
+    # Retrieve the customer connected to the logged-in account.
     customer = Customer.objects.filter(
         user=request.user
     ).first()
 
-    return render(request, 'service/dashboard.html', {
-        'customer': customer
-    })
+    # Default unread notification count.
+    unread_notification_count = 0
+
+    # Retrieve unread notification count for registered customers.
+    if customer:
+        unread_notification_count = Notification.objects.filter(
+            customer=customer,
+            is_read=False
+        ).count()
+
+    return render(
+        request,
+        'service/dashboard.html',
+        {
+            'customer': customer,
+            'unread_notification_count': unread_notification_count,
+        }
+    )
+
+
+# ==========================================
+# CUSTOMER NOTIFICATIONS
+# ==========================================
+
+@login_required(login_url='login')
+def customer_notifications(request):
+
+    # Only customers can access this page.
+    if request.user.is_staff:
+        return redirect('dashboard')
+
+    # Retrieve the customer connected to the logged-in account.
+    customer = Customer.objects.filter(
+        user=request.user
+    ).first()
+
+    # Default values.
+    notifications = Notification.objects.none()
+    unread_notification_count = 0
+
+    if customer:
+
+        # Retrieve all notifications belonging to this customer.
+        notifications = Notification.objects.filter(
+            customer=customer
+        ).select_related(
+            'appointment',
+            'service_record',
+            'motorcycle',
+            'invoice'
+        ).order_by('-created_at')
+
+        # Count unread notifications.
+        unread_notification_count = notifications.filter(
+            is_read=False
+        ).count()
+
+    return render(
+        request,
+        'service/customer_notifications.html',
+        {
+            'customer': customer,
+            'notifications': notifications,
+            'unread_notification_count': unread_notification_count,
+        }
+    )
 
 
 # ==========================================
@@ -380,6 +488,7 @@ def expire_overdue_appointments():
 
 
 
+
 # ==========================================
 # CUSTOMER SERVICE HISTORY
 # ==========================================
@@ -402,14 +511,121 @@ def service_history(request):
             '-service_date',
             '-created_at'
         )
+
+        # Retrieve completed service records.
+        records = list(records)
+
+        # Retrieve paid invoices belonging to these records.
+        invoices_by_record = Invoice.objects.filter(
+            service_record_id__in=[
+                record.id for record in records
+            ],
+            payment_status='paid'
+        ).in_bulk(
+            field_name='service_record_id'
+        )
+
+        # Safely attach invoices to their service records.
+        for record in records:
+            record.history_invoice = invoices_by_record.get(
+                record.id
+            )
+
     else:
-        records = ServiceRecord.objects.none()
+        records = []
 
     return render(
         request,
         'service/service_history.html',
         {'records': records}
     )
+
+
+# ==========================================
+# CUSTOMER VIEW / DOWNLOAD INVOICE
+# ==========================================
+
+@login_required(login_url='login')
+def customer_view_invoice(request, invoice_id):
+
+    # Retrieve the logged-in customer's account.
+    customer = Customer.objects.filter(
+        user=request.user
+    ).first()
+
+    if not customer:
+        messages.error(
+            request,
+            'Customer account not found.'
+        )
+        return redirect('service_history')
+
+    # Retrieve only this customer's paid invoice.
+    invoice = get_object_or_404(
+        Invoice.objects.select_related(
+            'service_record'
+        ),
+        pk=invoice_id,
+        payment_status='paid',
+        service_record__status='completed',
+        service_record__motorcycle__customer=customer
+    )
+
+    record = invoice.service_record
+
+    # Verify that a completed payment exists.
+    payment = Payment.objects.filter(
+        payment_summary__service_record=record,
+        status='completed'
+    ).order_by(
+        '-paid_at',
+        '-created_at'
+    ).first()
+
+    if not payment:
+        messages.error(
+            request,
+            'No verified completed payment was found.'
+        )
+        return redirect('service_history')
+
+    # Check whether the PDF has already been generated.
+    if (
+        not invoice.pdf_file
+        or not invoice.pdf_file.storage.exists(
+            invoice.pdf_file.name
+        )
+    ):
+        messages.error(
+            request,
+            'The invoice PDF has not been generated yet. '
+            'Please contact the service center.'
+        )
+        return redirect('service_history')
+
+    # Read the permanently saved PDF.
+    invoice.pdf_file.open('rb')
+    pdf_content = invoice.pdf_file.read()
+    invoice.pdf_file.close()
+
+    response = HttpResponse(
+        pdf_content,
+        content_type='application/pdf'
+    )
+
+    # View or download depending on the requested mode.
+    display_mode = request.GET.get('view') == '1'
+
+    disposition = (
+        'inline' if display_mode else 'attachment'
+    )
+
+    response['Content-Disposition'] = (
+        f'{disposition}; filename="{invoice.invoice_number}.pdf"'
+    )
+
+    return response
+
 
 # ==========================================
 # ADMIN APPOINTMENTS
@@ -455,6 +671,7 @@ def admin_appointments(request):
             'past_appointments': past_appointments,
         }
     )
+
 
 
 # ==========================================
@@ -506,10 +723,66 @@ def update_appointment_status(request, appointment_id):
         if new_status not in allowed_statuses:
             return redirect('admin_appointments')
 
+        # Update appointment status.
         appointment.status = new_status
         appointment.save(update_fields=['status'])
 
+        # ==========================================
+        # CREATE CUSTOMER NOTIFICATION
+        # ==========================================
+
+        customer = appointment.motorcycle.customer
+
+        # Only registered customers with login accounts
+        # receive in-app notifications.
+        if customer.user_id:
+
+            if new_status == 'confirmed':
+
+                notification_type = 'appointment_confirmed'
+                title = 'Appointment Confirmed'
+
+                message = (
+                    'Your appointment has been confirmed by '
+                    'Brothers Auto Point. '
+                    f"Motorcycle: "
+                    f"{appointment.motorcycle.registration_number}. "
+                    f"Appointment Date: "
+                    f"{appointment.appointment_date.strftime('%d %B %Y')}. "
+                    f"Appointment Time: "
+                    f"{appointment.appointment_time.strftime('%I:%M %p')}. "
+                    'Please visit us at your scheduled time.'
+                )
+
+            else:
+
+                notification_type = 'appointment_cancelled'
+                title = 'Appointment Cancelled'
+
+                message = (
+                    'Your appointment has been cancelled by '
+                    'Brothers Auto Point. '
+                    f"Motorcycle: "
+                    f"{appointment.motorcycle.registration_number}. "
+                    f"Appointment Date: "
+                    f"{appointment.appointment_date.strftime('%d %B %Y')}. "
+                    'Please contact us if you need further assistance.'
+                )
+
+            # Prevent duplicate notifications.
+            Notification.objects.get_or_create(
+                customer=customer,
+                notification_type=notification_type,
+                appointment=appointment,
+                defaults={
+                    'title': title,
+                    'message': message,
+                    'motorcycle': appointment.motorcycle,
+                }
+            )
+
     return redirect('admin_appointments')
+
 
 
 # ==========================================
@@ -546,6 +819,7 @@ def admin_service_records(request):
 # ==========================================
 # ADMIN SERVICE RECORD HISTORY
 # ==========================================
+
 
 @login_required(login_url='login')
 def admin_service_record_history(request):
@@ -593,6 +867,19 @@ def admin_service_record_history(request):
         '-service_date',
         '-created_at'
     )
+
+    # Retrieve records before grouping.
+    records = list(records)
+
+    # Retrieve paid invoices in one database query.
+    invoices_by_record = Invoice.objects.filter(
+        service_record_id__in=[record.id for record in records],
+        payment_status='paid'
+    ).in_bulk(field_name='service_record_id')
+
+    # Safely attach each paid invoice to its service record.
+    for record in records:
+        record.history_invoice = invoices_by_record.get(record.id)
 
     # Group completed records by service date.
     grouped_records = []
@@ -844,6 +1131,8 @@ def update_service_status(request, record_id):
 
     return redirect('admin_service_records')
 
+
+
 # ==========================================
 # COMPLETE SERVICE RECORD
 # ==========================================
@@ -870,54 +1159,2149 @@ def complete_service_record(request, record_id):
 
     if request.method == 'POST':
 
-        with transaction.atomic():
+        form = None
+        formset = None
 
-            appointment = None
+        try:
+            with transaction.atomic():
 
-            if initial_record.appointment_id:
-                appointment = Appointment.objects.select_for_update().filter(
-                    pk=initial_record.appointment_id
-                ).first()
+                appointment = None
 
-            record = get_object_or_404(
-                ServiceRecord.objects.select_for_update(),
-                id=record_id
-            )
+                if initial_record.appointment_id:
+                    appointment = Appointment.objects.select_for_update().filter(
+                        pk=initial_record.appointment_id
+                    ).first()
 
-            # Check the status again inside the transaction.
-            if record.status != 'in_progress':
-                return redirect('admin_service_records')
+                record = get_object_or_404(
+                    ServiceRecord.objects.select_for_update(),
+                    id=record_id
+                )
 
-            if record.appointment_id:
-                if not appointment or appointment.status != 'confirmed':
+                # Check service status again inside the transaction.
+                if record.status != 'in_progress':
                     return redirect('admin_service_records')
 
-            form = ServiceCompletionForm(
-                request.POST,
-                instance=record
+                # Appointment must still be confirmed.
+                if record.appointment_id:
+                    if not appointment or appointment.status != 'confirmed':
+                        return redirect('admin_service_records')
+
+                # Prevent duplicate payment summaries or invoices.
+                if (
+                    ServicePaymentSummary.objects.filter(
+                        service_record=record
+                    ).exists()
+                    or Invoice.objects.filter(
+                        service_record=record
+                    ).exists()
+                ):
+                    return redirect('admin_service_record_history')
+
+                form = ServiceCompletionForm(
+                    request.POST,
+                    instance=record
+                )
+
+                formset = ServicePartFormSet(
+                    request.POST,
+                    instance=record
+                )
+
+                if form.is_valid() and formset.is_valid():
+
+                    # ==========================================
+                    # STEP 1: VALIDATE ALL SELECTED SPARE PARTS
+                    # ==========================================
+
+                    selected_parts = []
+
+                    for part_form in formset.forms:
+
+                        if not part_form.cleaned_data:
+                            continue
+
+                        if part_form.cleaned_data.get('DELETE', False):
+                            continue
+
+                        spare_part = part_form.cleaned_data.get(
+                            'spare_part'
+                        )
+
+                        quantity = part_form.cleaned_data.get(
+                            'quantity_used'
+                        )
+
+                        if not spare_part or not quantity:
+                            continue
+
+                        # Retrieve the latest database record.
+                        current_part = SparePart.objects.filter(
+                            id=spare_part.id,
+                            is_active=True
+                        ).first()
+
+                        if not current_part:
+                            part_form.add_error(
+                                'spare_part',
+                                'This spare part is no longer available.'
+                            )
+                            raise ValueError(
+                                'Invalid spare part selection.'
+                            )
+
+                        # Check available stock before making changes.
+                        if current_part.quantity_in_stock < quantity:
+                            part_form.add_error(
+                                'quantity_used',
+                                f'Insufficient stock. Available: '
+                                f'{current_part.quantity_in_stock}.'
+                            )
+                            raise ValueError('Insufficient stock.')
+
+                        selected_parts.append((
+                            current_part,
+                            quantity
+                        ))
+
+                    # ==========================================
+                    # STEP 2: SAVE SERVICE COMPLETION DETAILS
+                    # ==========================================
+
+                    completed_record = form.save(commit=False)
+
+                    # Do not mark completed until every operation succeeds.
+                    completed_record.status = 'in_progress'
+                    completed_record.save()
+
+                    parts_total = 0
+
+                    # ==========================================
+                    # STEP 3: SAVE PARTS AND DEDUCT STOCK
+                    # ==========================================
+
+                    for spare_part, quantity in selected_parts:
+
+                        # Save the actual part usage.
+                        # Store the current selling price as historical price.
+                        service_part = ServicePart.objects.create(
+                            service_record=completed_record,
+                            spare_part=spare_part,
+                            quantity_used=quantity,
+                            unit_price=spare_part.unit_price
+                        )
+
+                        # Calculate the cost of this part.
+                        parts_total += (
+                            spare_part.unit_price * quantity
+                        )
+
+                        # Deduct stock only if sufficient stock
+                        # still exists at the time of the update.
+                        updated_rows = SparePart.objects.filter(
+                            id=spare_part.id,
+                            is_active=True,
+                            quantity_in_stock__gte=quantity
+                        ).update(
+                            quantity_in_stock=F('quantity_in_stock') - quantity
+                        )
+
+                        # If stock changed unexpectedly, roll back everything.
+                        if updated_rows == 0:
+                            raise ValueError(
+                                f'Unable to deduct {spare_part.name}. '
+                                'Stock may have changed. Please try again.'
+                            )
+
+                        # Get the updated stock quantity.
+                        spare_part.refresh_from_db(
+                            fields=['quantity_in_stock']
+                        )
+
+                        new_stock = spare_part.quantity_in_stock
+                        previous_stock = new_stock + quantity
+
+                        # Record the stock deduction.
+                        # OneToOneField prevents duplicate transaction links.
+                        StockTransaction.objects.create(
+                            spare_part=spare_part,
+                            service_part=service_part,
+                            transaction_type='stock_used',
+                            quantity=quantity,
+                            previous_stock=previous_stock,
+                            new_stock=new_stock,
+                            reason=f'Used for service record #{record.id}',
+                            created_by=request.user
+                        )
+
+                    # ==========================================
+                    # STEP 4: CALCULATE SERVICE CHARGES
+                    # ==========================================
+
+                    labor_charge = form.cleaned_data['labor_charge']
+
+                    # Extra charge starts at zero.
+                    # Admin can add it during bill review.
+                    extra_charge = 0
+
+                    # ==========================================
+                    # STEP 5: CREATE PAYMENT SUMMARY
+                    # ==========================================
+
+                    payment_summary = ServicePaymentSummary.objects.create(
+                        service_record=completed_record,
+                        labor_charge=labor_charge,
+                        parts_charge=parts_total,
+                        extra_charge=extra_charge,
+                        extra_charge_description=''
+                    )
+
+                    # The model automatically calculates total_amount.
+                    total_amount = payment_summary.total_amount
+
+                    # ==========================================
+                    # STEP 6: FINALIZE SERVICE RECORD
+                    # ==========================================
+
+                    # Keep the service cost synchronized.
+                    completed_record.service_cost = total_amount
+
+                    # Mark the service as completed.
+                    completed_record.status = 'completed'
+
+                    # Schedule the next reminder only for registered motorcycles.
+                    if completed_record.motorcycle_id:
+
+                        reminder_interval = settings.SERVICE_REMINDER_INTERVAL_SECONDS
+
+                        completed_record.next_service_reminder_at = (
+                            timezone.now() + timedelta(seconds=reminder_interval)
+                        )
+
+                    else:
+                        completed_record.next_service_reminder_at = None
+
+                    completed_record.save(
+                        update_fields=[
+                            'service_cost',
+                            'status',
+                            'next_service_reminder_at'
+                        ]
+                    )
+
+                    # Complete the linked appointment.
+                    if appointment:
+                        appointment.status = 'completed'
+                        appointment.save(
+                            update_fields=['status']
+                        )
+
+                else:
+                    return render(
+                        request,
+                        'service/complete_service_record.html',
+                        {
+                            'form': form,
+                            'formset': formset,
+                            'record': initial_record
+                        }
+                    )
+
+        except ValueError as error:
+
+            if formset:
+                form.add_error(None, str(error))
+
+            return render(
+                request,
+                'service/complete_service_record.html',
+                {
+                    'form': form,
+                    'formset': formset,
+                    'record': initial_record
+                }
             )
 
-            if form.is_valid():
+        except IntegrityError:
 
-                completed_record = form.save(commit=False)
-                completed_record.status = 'completed'
-                completed_record.save()
+            if form:
+                form.add_error(
+                    None,
+                    'Unable to complete this service. '
+                    'A payment summary, invoice, or stock transaction '
+                    'may already exist.'
+                )
 
-                # Complete the linked appointment as well.
-                if appointment:
-                    appointment.status = 'completed'
-                    appointment.save(update_fields=['status'])
+            return render(
+                request,
+                'service/complete_service_record.html',
+                {
+                    'form': form,
+                    'formset': formset,
+                    'record': initial_record
+                }
+            )
 
-                return redirect('admin_service_record_history')
+        return redirect(
+            'admin_service_bill_review',
+            record_id=record_id
+        )
 
     else:
-        form = ServiceCompletionForm(instance=initial_record)
+        form = ServiceCompletionForm(
+            instance=initial_record
+        )
+
+        formset = ServicePartFormSet(
+            instance=initial_record
+        )
 
     return render(
         request,
         'service/complete_service_record.html',
         {
             'form': form,
+            'formset': formset,
             'record': initial_record
+        }
+    )
+
+
+
+# ==========================================
+# ADMIN SERVICE BILL REVIEW
+# ==========================================
+
+@login_required(login_url='login')
+def admin_service_bill_review(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    payment_summary = get_object_or_404(
+        ServicePaymentSummary.objects.select_related(
+            'service_record'
+        ),
+        service_record_id=record_id
+    )
+
+    record = payment_summary.service_record
+
+    if record.status != 'completed':
+        return redirect('admin_service_records')
+
+        # ==========================================
+    # KHALTI PAYMENT STATUS RECONCILIATION
+    # ==========================================
+
+    returned_pidx = request.GET.get('pidx')
+
+    if returned_pidx:
+
+        # Only look up a Khalti payment belonging to this service bill.
+        khalti_payment = Payment.objects.filter(
+            payment_summary=payment_summary,
+            payment_method='khalti',
+            pidx=returned_pidx,
+            status='pending'
+        ).first()
+
+        if khalti_payment:
+
+            if not settings.KHALTI_SECRET_KEY:
+                messages.error(
+                    request,
+                    'Khalti configuration is missing. '
+                    'Payment status could not be checked.'
+                )
+
+            else:
+                lookup_url = (
+                    f"{settings.KHALTI_BASE_URL.rstrip('/')}"
+                    "/epayment/lookup/"
+                )
+
+                lookup_payload = {
+                    'pidx': khalti_payment.pidx
+                }
+
+                lookup_request = urllib.request.Request(
+                    lookup_url,
+                    data=json.dumps(lookup_payload).encode('utf-8'),
+                    headers={
+                        'Authorization': f'Key {settings.KHALTI_SECRET_KEY}',
+                        'Content-Type': 'application/json',
+                    },
+                    method='POST'
+                )
+
+                try:
+                    with urllib.request.urlopen(
+                        lookup_request,
+                        timeout=20
+                    ) as response:
+
+                        lookup_response = json.loads(
+                            response.read().decode('utf-8')
+                        )
+
+                    khalti_status = (
+                        lookup_response.get('status', '')
+                        .strip()
+                        .lower()
+                    )
+
+                    # A confirmed cancellation or expiry allows retry.
+                    if khalti_status in ['user canceled', 'expired']:
+
+                        khalti_payment.status = 'cancelled'
+
+                        khalti_payment.save(
+                            update_fields=['status']
+                        )
+
+                        messages.warning(
+                            request,
+                            'The Khalti payment was cancelled or expired. '
+                            'You can now try another payment.'
+                        )
+
+                    elif khalti_status in [
+                        'pending',
+                        'initiated'
+                    ]:
+
+                        messages.info(
+                            request,
+                            'Khalti payment is still pending. '
+                            'The bill remains locked.'
+                        )
+
+                    elif khalti_status == 'completed':
+
+                        messages.info(
+                            request,
+                            'Khalti reports that this payment is completed. '
+                            'The bill remains locked until payment '
+                            'verification is implemented.'
+                        )
+
+                    else:
+
+                        messages.warning(
+                            request,
+                            'Khalti returned an unresolved payment status. '
+                            'The bill remains locked for safety.'
+                        )
+
+                except urllib.error.HTTPError as error:
+
+                    try:
+                        error_response = json.loads(
+                            error.read().decode('utf-8')
+                        )
+
+                        khalti_status = (
+                            error_response.get('status', '')
+                            .strip()
+                            .lower()
+                        )
+
+                        returned_pidx = error_response.get('pidx')
+
+                        returned_amount = error_response.get('total_amount')
+
+                        expected_amount = int(
+                            khalti_payment.amount * 100
+                        )
+
+                        # Verify the response belongs to this payment.
+                        if (
+                            returned_pidx == khalti_payment.pidx
+                            and returned_amount == expected_amount
+                            and khalti_status in [
+                                'user canceled',
+                                'expired'
+                            ]
+                        ):
+
+                            khalti_payment.status = 'cancelled'
+
+                            khalti_payment.save(
+                                update_fields=['status']
+                            )
+
+                            messages.warning(
+                                request,
+                                'Khalti payment was cancelled or expired. '
+                                'You can now retry the payment.'
+                            )
+
+                        else:
+                            messages.error(
+                                request,
+                                'Khalti returned an unexpected response. '
+                                'The bill remains locked.'
+                            )
+
+                    except (json.JSONDecodeError, AttributeError, TypeError):
+                        messages.error(
+                            request,
+                            'Could not read Khalti verification response. '
+                            'The bill remains locked.'
+                        )
+
+                except (urllib.error.URLError, TimeoutError):
+                    messages.error(
+                        request,
+                        'Could not connect to Khalti to verify the payment. '
+                        'The bill remains locked.'
+                    )
+
+                except (json.JSONDecodeError, ValueError):
+                    messages.error(
+                        request,
+                        'Khalti returned an invalid verification response. '
+                        'The bill remains locked.'
+                    )
+
+    # ==========================================
+    # CHECK WHETHER THE BILL IS LOCKED
+    # ==========================================
+
+    # Find an existing pending Khalti payment for this bill.
+    pending_khalti_payment = Payment.objects.filter(
+        payment_summary=payment_summary,
+        payment_method='khalti',
+        status='pending'
+    ).order_by('-created_at').first()
+
+
+    # Check whether the bill is locked.
+    payment_locked = (
+        payment_summary.payment_status == 'paid'
+        or Payment.objects.filter(
+            payment_summary=payment_summary,
+            status__in=['pending', 'completed']
+        ).exists()
+    )
+
+    if request.method == 'POST':
+
+        action = request.POST.get('action')
+
+        # ==========================================
+        # CASH PAYMENT
+        # ==========================================
+
+        if action == 'confirm_cash_payment':
+
+            try:
+                with transaction.atomic():
+
+                    summary = ServicePaymentSummary.objects.select_for_update().get(
+                        pk=payment_summary.pk
+                    )
+
+                    # Prevent duplicate completed payments.
+                    if (
+                        summary.payment_status == 'paid'
+                        or Payment.objects.filter(
+                            payment_summary=summary,
+                            status='completed'
+                        ).exists()
+                    ):
+                        messages.error(
+                            request,
+                            'This service bill has already been paid.'
+                        )
+
+                        return redirect(
+                            'admin_service_bill_review',
+                            record_id=record_id
+                        )
+
+                    # Do not allow cash while Khalti is pending.
+                    if Payment.objects.filter(
+                        payment_summary=summary,
+                        status='pending'
+                    ).exists():
+                        messages.error(
+                            request,
+                            'A payment is already pending. '
+                            'Please resolve it before recording cash.'
+                        )
+
+                        return redirect(
+                            'admin_service_bill_review',
+                            record_id=record_id
+                        )
+
+                    if summary.total_amount <= 0:
+                        messages.error(
+                            request,
+                            'A zero-value bill cannot be recorded as payment.'
+                        )
+
+                        return redirect(
+                            'admin_service_bill_review',
+                            record_id=record_id
+                        )
+
+                    paid_time = timezone.now()
+
+                    # ALGORITHM / DATABASE OPERATION:
+                    # transaction.atomic() ensures that payment creation
+                    # and summary update succeed or fail together.
+
+                    Payment.objects.create(
+                        payment_summary=summary,
+                        payment_method='cash',
+                        amount=summary.total_amount,
+                        status='completed',
+                        created_by=request.user,
+                        paid_at=paid_time
+                    )
+
+                    summary.payment_status = 'paid'
+                    summary.paid_at = paid_time
+
+                    summary.save(
+                        update_fields=[
+                            'payment_status',
+                            'paid_at'
+                        ]
+                    )
+                    # ==========================================
+                    # CREATE FINAL INVOICE AFTER CASH PAYMENT
+                    # ==========================================
+
+                    Invoice.objects.get_or_create(
+                        service_record=record,
+                        defaults={
+                            'invoice_number': (
+                                f"BAP-{paid_time.year}-{record.id:06d}"
+                            ),
+                            'labor_charge': summary.labor_charge,
+                            'parts_charge': summary.parts_charge,
+                            'extra_charge': summary.extra_charge,
+                            'extra_charge_description': (
+                                summary.extra_charge_description
+                            ),
+                            'total_amount': summary.total_amount,
+                            'payment_status': 'paid',
+                            'issued_at': paid_time,
+                        }
+                    )
+
+                messages.success(
+                    request,
+                    'Cash payment recorded successfully! '
+                    'The bill is now fully paid.'
+                )
+
+            except IntegrityError:
+                messages.error(
+                    request,
+                    'Payment could not be recorded. '
+                    'A completed payment may already exist.'
+                )
+
+            return redirect(
+                'admin_service_bill_review',
+                record_id=record_id
+            )
+
+        # ==========================================
+        # SAVE BILL
+        # ==========================================
+
+        if payment_locked:
+
+            form = ServiceBillReviewForm(
+                initial={
+                    'extra_charge': payment_summary.extra_charge,
+                    'extra_charge_description':
+                        payment_summary.extra_charge_description
+                }
+            )
+
+            form.add_error(
+                None,
+                'This bill cannot be modified because payment '
+                'is pending or completed.'
+            )
+
+            return render(
+                request,
+                'service/admin_bill_review.html',
+                {
+                    'form': form,
+                    'payment_summary': payment_summary,
+                    'record': record,
+                    'payment_locked': True,
+                    'pending_khalti_payment': pending_khalti_payment,
+                }
+            )
+
+        form = ServiceBillReviewForm(request.POST)
+
+        if form.is_valid():
+
+            try:
+                with transaction.atomic():
+
+                    summary = ServicePaymentSummary.objects.select_for_update().get(
+                        pk=payment_summary.pk
+                    )
+
+                    if Payment.objects.filter(
+                        payment_summary=summary,
+                        status__in=['pending', 'completed']
+                    ).exists() or summary.payment_status == 'paid':
+
+                        form.add_error(
+                            None,
+                            'Payment has started. The bill can no '
+                            'longer be modified.'
+                        )
+
+                        raise ValueError('Payment already started.')
+
+                    summary.extra_charge = form.cleaned_data[
+                        'extra_charge'
+                    ]
+
+                    summary.extra_charge_description = (
+                        form.cleaned_data[
+                            'extra_charge_description'
+                        ]
+                    )
+
+                    summary.save(
+                        update_fields=[
+                            'extra_charge',
+                            'extra_charge_description'
+                        ]
+                    )
+
+                    record.service_cost = summary.total_amount
+
+                    record.save(
+                        update_fields=['service_cost']
+                    )
+
+            except ValueError:
+                return render(
+                    request,
+                    'service/admin_bill_review.html',
+                    {
+                        'form': form,
+                        'payment_summary': payment_summary,
+                        'record': record,
+                        'payment_locked': True,
+                        'pending_khalti_payment': pending_khalti_payment,
+                    }
+                )
+
+            except IntegrityError:
+                form.add_error(
+                    None,
+                    'Unable to update the bill. Please try again.'
+                )
+
+                return render(
+                    request,
+                    'service/admin_bill_review.html',
+                    {
+                        'form': form,
+                        'payment_summary': payment_summary,
+                        'record': record,
+                        'payment_locked': True,
+                        'pending_khalti_payment': pending_khalti_payment,
+                    }
+                )
+
+            messages.success(
+                request,
+                'Bill updated successfully!'
+            )
+
+            return redirect(
+                f"{reverse('admin_service_bill_review', kwargs={'record_id': record.id})}?show_payment=1"
+            )
+
+    else:
+
+        form = ServiceBillReviewForm(
+            initial={
+                'extra_charge': payment_summary.extra_charge,
+                'extra_charge_description':
+                    payment_summary.extra_charge_description
+            }
+        )
+
+    return render(
+        request,
+        'service/admin_bill_review.html',
+        {
+            'form': form,
+            'payment_summary': payment_summary,
+            'record': record,
+            'payment_locked': payment_locked,
+            'pending_khalti_payment': pending_khalti_payment,
+            'show_payment': (
+                request.GET.get('show_payment') == '1'
+                and not payment_locked
+            )
+        }
+    )
+
+
+# ==========================================
+# KHALTI QR PAYMENT PAGE
+# ==========================================
+
+@login_required(login_url='login')
+def admin_khalti_qr_payment(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    payment_summary = get_object_or_404(
+        ServicePaymentSummary.objects.select_related('service_record'),
+        service_record_id=record_id
+    )
+
+    record = payment_summary.service_record
+
+    if record.status != 'completed':
+        return redirect('admin_service_records')
+
+    if payment_summary.payment_status == 'paid':
+        messages.info(request, 'This service bill has already been paid.')
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    payment = Payment.objects.filter(
+        payment_summary=payment_summary,
+        payment_method='khalti',
+        status='pending'
+    ).order_by('-created_at').first()
+
+    if not payment or not payment.payment_url:
+        messages.error(
+            request,
+            'No active Khalti payment session was found.'
+        )
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    # Generate QR code from the saved Khalti payment URL.
+    qr = qrcode.make(payment.payment_url)
+
+    image_buffer = io.BytesIO()
+    qr.save(image_buffer, format='PNG')
+
+    qr_image = base64.b64encode(
+        image_buffer.getvalue()
+    ).decode('utf-8')
+
+    return render(
+        request,
+        'service/admin_khalti_qr.html',
+        {
+            'record': record,
+            'payment': payment,
+            'payment_summary': payment_summary,
+            'qr_image': qr_image,
+        }
+    )
+
+
+# ==========================================
+# INITIATE KHALTI PAYMENT
+# ==========================================
+
+@login_required(login_url='login')
+def initiate_khalti_payment(request, record_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method != 'POST':
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    payment_summary = get_object_or_404(
+        ServicePaymentSummary.objects.select_related('service_record'),
+        service_record_id=record_id
+    )
+
+    record = payment_summary.service_record
+
+    if record.status != 'completed':
+        messages.error(request, 'This service record is not completed yet.')
+        return redirect('admin_service_records')
+
+    if payment_summary.payment_status == 'paid':
+        messages.error(request, 'This service bill has already been paid.')
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    if payment_summary.total_amount <= 0:
+        messages.error(request, 'A zero-value bill cannot be paid through Khalti.')
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    # Reuse an existing pending Khalti payment.
+    existing_payment = Payment.objects.filter(
+        payment_summary=payment_summary,
+        payment_method='khalti',
+        status='pending'
+    ).order_by('-created_at').first()
+
+    if existing_payment:
+
+        if existing_payment.payment_url:
+            return redirect(
+                'admin_khalti_qr_payment',
+                record_id=record_id
+            )
+
+        messages.error(
+            request,
+            'An existing Khalti payment has no payment URL. '
+            'Please resolve that payment before trying again.'
+        )
+
+        return redirect(
+            'admin_service_bill_review',
+            record_id=record_id
+        )
+
+    if not settings.KHALTI_SECRET_KEY:
+        messages.error(request, 'Khalti is not configured correctly.')
+        return redirect('admin_service_bill_review', record_id=record_id)
+
+    # Khalti requires the amount in paisa.
+    amount_in_paisa = int(payment_summary.total_amount * 100)
+
+    public_base_url = 'https://faceplate-coherence-sustained.ngrok-free.dev'
+
+    return_url = (
+        f"{public_base_url}"
+        f"{reverse('admin_service_bill_review', kwargs={'record_id': record_id})}"
+        f"?show_payment=1"
+    )
+
+    website_url = public_base_url + '/'
+
+    payload = {
+        'return_url': return_url,
+        'website_url': website_url,
+        'amount': amount_in_paisa,
+        'purchase_order_id': (
+            f'SERVICE-{record.id}-'
+            f'{timezone.now().strftime("%Y%m%d%H%M%S")}'
+        ),
+        'purchase_order_name': f'Motorcycle Service #{record.id}',
+    }
+
+    api_url = (
+        f"{settings.KHALTI_BASE_URL.rstrip('/')}/epayment/initiate/"
+    )
+
+    api_request = urllib.request.Request(
+        api_url,
+        data=json.dumps(payload).encode('utf-8'),
+        headers={
+            'Authorization': f'Key {settings.KHALTI_SECRET_KEY}',
+            'Content-Type': 'application/json',
+        },
+        method='POST'
+    )
+
+    try:
+        with urllib.request.urlopen(api_request, timeout=20) as response:
+            khalti_response = json.loads(
+                response.read().decode('utf-8')
+            )
+
+        pidx = khalti_response.get('pidx')
+        payment_url = khalti_response.get('payment_url')
+
+        if not pidx or not payment_url:
+            messages.error(
+                request,
+                'Khalti did not return the required payment details.'
+            )
+            return redirect(
+                'admin_service_bill_review',
+                record_id=record_id
+            )
+
+        Payment.objects.create(
+            payment_summary=payment_summary,
+            payment_method='khalti',
+            amount=payment_summary.total_amount,
+            pidx=pidx,
+            payment_url=payment_url,
+            status='pending',
+            created_by=request.user
+        )
+
+        messages.success(
+            request,
+            'Khalti payment session created successfully.'
+        )
+
+        # Open our QR payment page instead of redirecting to Khalti.
+        return redirect(
+            'admin_khalti_qr_payment',
+            record_id=record_id
+        )
+
+    except urllib.error.HTTPError as error:
+        messages.error(
+            request,
+            'Khalti could not initiate the payment. '
+            'Please check the configuration and try again.'
+        )
+
+    except (urllib.error.URLError, TimeoutError):
+        messages.error(
+            request,
+            'Could not connect to Khalti. '
+            'Please check your internet connection and try again.'
+        )
+
+    except (json.JSONDecodeError, ValueError):
+        messages.error(
+            request,
+            'Khalti returned an invalid response.'
+        )
+
+    return redirect(
+        'admin_service_bill_review',
+        record_id=record_id
+    )
+
+
+
+# ==========================================
+# ADMIN DOWNLOAD INVOICE
+# ==========================================
+
+@login_required(login_url='login')
+def admin_download_invoice(request, invoice_id):
+
+    # Only staff members can download invoices.
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    # Retrieve only fully paid invoices.
+    invoice = get_object_or_404(
+        Invoice.objects.select_related(
+            'service_record__motorcycle__customer'
+        ),
+        pk=invoice_id,
+        payment_status='paid'
+    )
+
+    record = invoice.service_record
+
+    # Retrieve the completed payment.
+    payment = Payment.objects.filter(
+        payment_summary__service_record=record,
+        status='completed'
+    ).order_by(
+        '-paid_at',
+        '-created_at'
+    ).first()
+
+    if not payment:
+        messages.error(
+            request,
+            'No verified completed payment was found for this invoice.'
+        )
+        return redirect(
+            'admin_service_bill_review',
+            record_id=record.id
+        )
+
+    # Generate or retrieve the existing PDF.
+    return generate_or_get_invoice_pdf(
+        request,
+        invoice,
+        payment
+    )
+
+
+# ==========================================
+# SHARED INVOICE PDF GENERATION
+# ==========================================
+
+def generate_or_get_invoice_pdf(request, invoice, payment):
+
+    record = invoice.service_record
+
+    # =====================================
+    # CHECK EXISTING SAVED PDF
+    # =====================================
+
+    if (
+        invoice.pdf_file
+        and invoice.pdf_file.storage.exists(invoice.pdf_file.name)
+    ):
+        invoice.pdf_file.open('rb')
+
+        pdf_content = invoice.pdf_file.read()
+
+        invoice.pdf_file.close()
+
+        response = HttpResponse(
+            pdf_content,
+            content_type='application/pdf'
+        )
+
+        display_mode = request.GET.get('view') == '1'
+
+        disposition = 'inline' if display_mode else 'attachment'
+
+        response['Content-Disposition'] = (
+            f'{disposition}; filename="{invoice.invoice_number}.pdf"'
+        )
+
+        return response
+
+    # Retrieve individual spare parts used.
+    service_parts = ServicePart.objects.filter(
+        service_record=record
+    ).select_related(
+        'spare_part'
+    ).order_by('id')
+
+    # Create an in-memory PDF.
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=18 * mm,
+        leftMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        'InvoiceTitle',
+        parent=styles['Title'],
+        fontSize=20,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#26354A'),
+        spaceAfter=5,
+    )
+
+    company_style = ParagraphStyle(
+        'CompanyStyle',
+        parent=styles['Normal'],
+        fontSize=11,
+        alignment=TA_CENTER,
+        leading=15,
+    )
+
+    heading_style = ParagraphStyle(
+        'SectionHeading',
+        parent=styles['Heading2'],
+        fontSize=11,
+        textColor=colors.HexColor('#26354A'),
+        spaceBefore=12,
+        spaceAfter=7,
+    )
+
+    normal_style = ParagraphStyle(
+        'InvoiceNormal',
+        parent=styles['Normal'],
+        fontSize=9,
+        leading=13,
+    )
+
+    right_style = ParagraphStyle(
+        'InvoiceRight',
+        parent=normal_style,
+        alignment=TA_RIGHT,
+    )
+
+    charge_header_style = ParagraphStyle(
+        'ChargeHeader',
+        parent=normal_style,
+        fontName='Helvetica-Bold',
+        textColor=colors.white,
+    )
+
+    charge_header_right_style = ParagraphStyle(
+        'ChargeHeaderRight',
+        parent=charge_header_style,
+        alignment=TA_RIGHT,
+    )
+
+    story = []
+
+    # =====================================
+    # BUSINESS HEADER
+    # =====================================
+
+    story.append(
+        Paragraph(
+            'BROTHERS AUTO POINT PVT. LTD.',
+            company_style
+        )
+    )
+
+    story.append(
+        Paragraph(
+            'Gyaneshwor, Kathmandu, Nepal',
+            company_style
+        )
+    )
+
+    story.append(
+        Paragraph(
+            'PAN No.: 123456789',
+            company_style
+        )
+    )
+
+    story.append(Spacer(1, 10))
+
+    story.append(
+        Paragraph(
+            'SERVICE INVOICE',
+            title_style
+        )
+    )
+
+    story.append(Spacer(1, 12))
+
+    # =====================================
+    # INVOICE INFORMATION
+    # =====================================
+
+    invoice_date = invoice.issued_at or invoice.invoice_date
+
+    invoice_info = [
+        [
+            Paragraph(
+                f'<b>Invoice Number:</b> '
+                f'{escape(invoice.invoice_number)}',
+                normal_style
+            ),
+            Paragraph(
+                f'<b>Invoice Date:</b> '
+                f'{invoice_date.strftime("%d %b %Y")}',
+                right_style
+            ),
+        ],
+        [
+            Paragraph(
+                f'<b>Service Record:</b> #{record.id}',
+                normal_style
+            ),
+            Paragraph(
+                '<b>Payment Status:</b> PAID',
+                right_style
+            ),
+        ],
+        [
+            Paragraph(
+                f'<b>Payment Method:</b> '
+                f'{escape(payment.get_payment_method_display())}',
+                normal_style
+            ),
+            Paragraph(
+                f'<b>Service Date:</b> '
+                f'{record.service_date.strftime("%d %b %Y")}',
+                right_style
+            ),
+        ],
+    ]
+
+    info_table = Table(
+        invoice_info,
+        colWidths=[87 * mm, 87 * mm]
+    )
+
+    info_table.setStyle(
+        TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
+        ])
+    )
+
+    story.append(info_table)
+
+    # =====================================
+    # CUSTOMER AND MOTORCYCLE DETAILS
+    # =====================================
+
+    story.append(
+        Paragraph('CUSTOMER INFORMATION', heading_style)
+    )
+
+    motorcycle = record.motorcycle
+
+    if motorcycle:
+
+        customer = motorcycle.customer
+
+        customer_name = customer.name
+        customer_phone = customer.phone
+        customer_email = customer.email
+        customer_address = customer.address
+
+        registration_number = motorcycle.registration_number
+
+        motorcycle_name = (
+            f'{motorcycle.brand} {motorcycle.model}'
+        )
+
+    else:
+
+        # Walk-in customer information.
+        customer_name = record.walkin_customer_name
+        customer_phone = record.walkin_customer_phone
+        customer_email = 'Not provided'
+        customer_address = 'Not provided'
+
+        registration_number = record.walkin_registration_number
+
+        motorcycle_name = (
+            f'{record.walkin_brand} {record.walkin_model}'
+        )
+
+    customer_data = [
+        [
+            Paragraph(
+                f'<b>Customer:</b> {escape(customer_name or "-")}',
+                normal_style
+            ),
+            Paragraph(
+                f'<b>Phone:</b> {escape(customer_phone or "-")}',
+                normal_style
+            ),
+        ],
+        [
+            Paragraph(
+                f'<b>Email:</b> {escape(customer_email or "-")}',
+                normal_style
+            ),
+            Paragraph(
+                f'<b>Address:</b> {escape(customer_address or "-")}',
+                normal_style
+            ),
+        ],
+        [
+            Paragraph(
+                f'<b>Motorcycle:</b> {escape(motorcycle_name or "-")}',
+                normal_style
+            ),
+            Paragraph(
+                f'<b>Registration:</b> '
+                f'{escape(registration_number or "-")}',
+                normal_style
+            ),
+        ],
+    ]
+
+    customer_table = Table(
+        customer_data,
+        colWidths=[87 * mm, 87 * mm]
+    )
+
+    customer_table.setStyle(
+        TableStyle([
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ])
+    )
+
+    story.append(customer_table)
+
+    # =====================================
+    # SERVICE DETAILS
+    # =====================================
+
+    story.append(
+        Paragraph('SERVICE DETAILS', heading_style)
+    )
+
+    service_details = [
+        [
+            Paragraph('<b>Service Type</b>', normal_style),
+            Paragraph(
+                escape(record.service_type or '-'),
+                normal_style
+            ),
+        ],
+        [
+            Paragraph('<b>Problem Found</b>', normal_style),
+            Paragraph(
+                escape(record.problem_found or '-'),
+                normal_style
+            ),
+        ],
+        [
+            Paragraph('<b>Work Performed</b>', normal_style),
+            Paragraph(
+                escape(record.work_performed or '-'),
+                normal_style
+            ),
+        ],
+    ]
+
+    service_table = Table(
+        service_details,
+        colWidths=[40 * mm, 134 * mm]
+    )
+
+    service_table.setStyle(
+        TableStyle([
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ])
+    )
+
+    story.append(service_table)
+
+    # =====================================
+    # ITEMIZED CHARGES
+    # =====================================
+
+    story.append(
+        Paragraph('ITEMIZED CHARGES', heading_style)
+    )
+
+    charge_data = [
+        [
+            Paragraph('Description', charge_header_style),
+            Paragraph('Quantity', charge_header_right_style),
+            Paragraph('Unit Price', charge_header_right_style),
+            Paragraph('Amount', charge_header_right_style),
+        ],
+        [
+            Paragraph('Labor Charge', normal_style),
+            Paragraph('-', right_style),
+            Paragraph('-', right_style),
+            Paragraph(
+                f'Rs. {invoice.labor_charge:,.2f}',
+                right_style
+            ),
+        ],
+    ]
+
+    for item in service_parts:
+
+        line_total = (
+            item.quantity_used * item.unit_price
+        )
+
+        part_name = item.spare_part.name
+
+        charge_data.append([
+            Paragraph(escape(part_name), normal_style),
+            Paragraph(str(item.quantity_used), right_style),
+            Paragraph(
+                f'Rs. {item.unit_price:,.2f}',
+                right_style
+            ),
+            Paragraph(
+                f'Rs. {line_total:,.2f}',
+                right_style
+            ),
+        ])
+
+    charge_data.append([
+        Paragraph('<b>Spare Parts Subtotal</b>', normal_style),
+        Paragraph('-', right_style),
+        Paragraph('-', right_style),
+        Paragraph(
+            f'<b>Rs. {invoice.parts_charge:,.2f}</b>',
+            right_style
+        ),
+    ])
+
+    if invoice.extra_charge > 0:
+
+        charge_data.append([
+            Paragraph(
+                '<b>Additional Charge:</b> '
+                + escape(
+                    invoice.extra_charge_description or 'Extra work'
+                ),
+                normal_style
+            ),
+            Paragraph('-', right_style),
+            Paragraph('-', right_style),
+            Paragraph(
+                f'Rs. {invoice.extra_charge:,.2f}',
+                right_style
+            ),
+        ])
+
+    charge_table = Table(
+        charge_data,
+        colWidths=[76 * mm, 25 * mm, 35 * mm, 38 * mm],
+        repeatRows=1
+    )
+
+    charge_table.setStyle(
+        TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#26354A')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('ALIGN', (1, 0), (-1, -1), 'RIGHT'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ])
+    )
+
+    story.append(charge_table)
+
+    # =====================================
+    # PAYMENT SUMMARY
+    # =====================================
+
+    story.append(Spacer(1, 15))
+
+    total_data = [
+        [
+            Paragraph('<b>Total Amount</b>', normal_style),
+            Paragraph(
+                f'<b>Rs. {invoice.total_amount:,.2f}</b>',
+                right_style
+            ),
+        ],
+        [
+            Paragraph('<b>Amount Paid</b>', normal_style),
+            Paragraph(
+                f'Rs. {invoice.total_amount:,.2f}',
+                right_style
+            ),
+        ],
+        [
+            Paragraph('<b>Balance Due</b>', normal_style),
+            Paragraph('Rs. 0.00', right_style),
+        ],
+    ]
+
+    total_table = Table(
+        total_data,
+        colWidths=[87 * mm, 87 * mm]
+    )
+
+    total_table.setStyle(
+        TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#EAF1F8')),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.lightgrey),
+            ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ])
+    )
+
+    story.append(total_table)
+
+    # =====================================
+    # FOOTER
+    # =====================================
+
+    story.append(Spacer(1, 25))
+
+    story.append(
+        Paragraph(
+            '<b>FULL PAYMENT RECEIVED</b>',
+            ParagraphStyle(
+                'PaidStyle',
+                parent=normal_style,
+                alignment=TA_CENTER,
+                textColor=colors.HexColor('#16803C'),
+                fontSize=12,
+            )
+        )
+    )
+
+    story.append(Spacer(1, 8))
+
+    story.append(
+        Paragraph(
+            'Thank you for choosing Brothers Auto Point Pvt. Ltd. '
+            'We appreciate your trust in our service.',
+            ParagraphStyle(
+                'ThankYouStyle',
+                parent=normal_style,
+                alignment=TA_CENTER,
+            )
+        )
+    )
+
+    # =====================================
+    # GENERATE AND SAVE PDF PERMANENTLY
+    # =====================================
+
+    document.build(story)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    # Save PDF against the existing invoice.
+    invoice.pdf_file.save(
+        f'{invoice.invoice_number}.pdf',
+        ContentFile(pdf),
+        save=True
+    )
+
+    # Return the generated PDF.
+    response = HttpResponse(
+        pdf,
+        content_type='application/pdf'
+    )
+
+    display_mode = request.GET.get('view') == '1'
+
+    disposition = 'inline' if display_mode else 'attachment'
+
+    response['Content-Disposition'] = (
+        f'{disposition}; filename="{invoice.invoice_number}.pdf"'
+    )
+
+    return response
+
+
+# ==========================================
+# CUSTOMER VIEW / DOWNLOAD INVOICE
+# ==========================================
+
+@login_required(login_url='login')
+def customer_view_invoice(request, invoice_id):
+
+    # Find the customer account of the logged-in user.
+    customer = Customer.objects.filter(
+        user=request.user
+    ).first()
+
+    if not customer:
+        return redirect('dashboard')
+
+    # Retrieve only invoices belonging to this customer.
+    invoice = get_object_or_404(
+        Invoice.objects.select_related(
+            'service_record__motorcycle__customer'
+        ),
+        pk=invoice_id,
+        payment_status='paid',
+        service_record__status='completed',
+        service_record__motorcycle__customer=customer
+    )
+
+    record = invoice.service_record
+
+    # Verify that a completed payment exists.
+    payment = Payment.objects.filter(
+        payment_summary__service_record=record,
+        status='completed'
+    ).order_by(
+        '-paid_at',
+        '-created_at'
+    ).first()
+
+    if not payment:
+        messages.error(
+            request,
+            'A verified payment was not found for this invoice.'
+        )
+        return redirect('service_history')
+
+    # Generate or retrieve the existing invoice PDF.
+    return generate_or_get_invoice_pdf(
+        request,
+        invoice,
+        payment
+    )
+
+
+# ==========================================
+# ADMIN SPARE PARTS MANAGEMENT
+# ==========================================
+
+@login_required(login_url='login')
+def admin_spare_parts(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    parts = SparePart.objects.all().order_by('name')
+
+    # Search
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+        parts = parts.filter(
+            Q(name__icontains=search_query) |
+            Q(part_number__icontains=search_query) |
+            Q(brand__icontains=search_query) |
+            Q(category__icontains=search_query)
+        )
+
+    # Active / inactive filter
+    status = request.GET.get('status', 'active')
+
+    if status == 'active':
+        parts = parts.filter(is_active=True)
+    elif status == 'inactive':
+        parts = parts.filter(is_active=False)
+
+    # Stock level filter
+    stock_status = request.GET.get('stock_status', '')
+
+    if stock_status == 'out':
+        parts = parts.filter(quantity_in_stock=0)
+
+    elif stock_status == 'low':
+        parts = parts.filter(
+            quantity_in_stock__gt=0,
+            quantity_in_stock__lte=F('minimum_stock_level')
+        )
+
+    elif stock_status == 'sufficient':
+        parts = parts.filter(
+            quantity_in_stock__gt=F('minimum_stock_level')
+        )
+
+    return render(
+        request,
+        'service/admin_spare_parts.html',
+        {
+            'parts': parts,
+            'search_query': search_query,
+            'status': status,
+            'stock_status': stock_status,
+        }
+    )
+
+
+# ==========================================
+# ADD SPARE PART
+# ==========================================
+
+@login_required(login_url='login')
+def add_spare_part(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    form = SparePartForm(request.POST or None)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            return redirect('admin_spare_parts')
+
+    return render(
+        request,
+        'service/add_spare_part.html',
+        {'form': form}
+    )
+
+
+# ==========================================
+# EDIT SPARE PART
+# ==========================================
+
+@login_required(login_url='login')
+def edit_spare_part(request, part_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    part = get_object_or_404(SparePart, id=part_id)
+
+    form = SparePartForm(
+        request.POST or None,
+        instance=part
+    )
+
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            return redirect('admin_spare_parts')
+
+    return render(
+        request,
+        'service/edit_spare_part.html',
+        {
+            'form': form,
+            'part': part,
+        }
+    )
+
+
+# ==========================================
+# ACTIVATE / DEACTIVATE SPARE PART
+# ==========================================
+
+@login_required(login_url='login')
+def toggle_spare_part_status(request, part_id):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    if request.method != 'POST':
+        return redirect('admin_spare_parts')
+
+    part = get_object_or_404(SparePart, id=part_id)
+
+    part.is_active = not part.is_active
+    part.save(update_fields=['is_active'])
+
+    return redirect('admin_spare_parts')
+
+
+
+# ==========================================
+# STOCK IN
+# ==========================================
+
+@login_required(login_url='login')
+def stock_in(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    form = StockInForm(request.POST or None)
+
+    if request.method == 'POST':
+
+        if form.is_valid():
+
+            spare_part = form.cleaned_data['spare_part']
+            quantity = form.cleaned_data['quantity']
+            reason = form.cleaned_data['reason'].strip()
+
+            try:
+
+                with transaction.atomic():
+                    # F() performs the stock increase directly
+
+                    # This helps prevent lost updates when
+                    # multiple admins add stock simultaneously.
+
+                    updated_rows = SparePart.objects.filter(
+                        id=spare_part.id
+                    ).update(
+                        quantity_in_stock=F('quantity_in_stock') + quantity
+                    )
+
+                    # Ensure the spare part still exists.
+                    # If it does not, no transaction is recorded.
+
+                    if updated_rows == 0:
+                        form.add_error(
+                            'spare_part',
+                            'This spare part no longer exists.'
+                        )
+                        return render(
+                            request,
+                            'service/stock_in.html',
+                            {'form': form}
+                        )
+
+                    # Get the updated stock from the database.
+                    spare_part.refresh_from_db(
+                        fields=['quantity_in_stock']
+                    )
+
+                    new_stock = spare_part.quantity_in_stock
+                    previous_stock = new_stock - quantity
+
+
+                    StockTransaction.objects.create(
+                        spare_part=spare_part,
+                        transaction_type='stock_in',
+                        quantity=quantity,
+                        previous_stock=previous_stock,
+                        new_stock=new_stock,
+                        reason=reason,
+                        created_by=request.user,
+                    )
+
+
+                return redirect('admin_spare_parts')
+
+            except Exception:
+                form.add_error(
+                    None,
+                    'Unable to update stock. Please try again.'
+                )
+
+    return render(
+        request,
+        'service/stock_in.html',
+        {'form': form}
+    )
+
+
+
+# ==========================================
+# STOCK ADJUSTMENT
+# ==========================================
+
+@login_required(login_url='login')
+def stock_adjustment(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    form = StockAdjustmentForm(request.POST or None)
+
+    if request.method == 'POST':
+
+        if form.is_valid():
+
+            spare_part = form.cleaned_data['spare_part']
+            adjustment_type = form.cleaned_data['adjustment_type']
+            quantity = form.cleaned_data['quantity']
+            reason = form.cleaned_data['reason']
+
+            try:
+
+                with transaction.atomic():
+
+                    # Increase stock using a database-level calculation.
+                    if adjustment_type == 'increase':
+
+                        updated_rows = SparePart.objects.filter(
+                            id=spare_part.id
+                        ).update(
+                            quantity_in_stock=F('quantity_in_stock') + quantity
+                        )
+
+                    # Decrease stock only when enough quantity is available.
+                    # This condition prevents stock from becoming negative,
+                    # even if another request changes the stock simultaneously.
+                    else:
+
+                        updated_rows = SparePart.objects.filter(
+                            id=spare_part.id,
+                            quantity_in_stock__gte=quantity
+                        ).update(
+                            quantity_in_stock=F('quantity_in_stock') - quantity
+                        )
+
+                    # Check whether the stock update succeeded.
+                    if updated_rows == 0:
+
+                        if not SparePart.objects.filter(
+                            id=spare_part.id
+                        ).exists():
+
+                            form.add_error(
+                                'spare_part',
+                                'This spare part no longer exists.'
+                            )
+
+                        else:
+
+                            form.add_error(
+                                'quantity',
+                                'Insufficient stock for this decrease.'
+                            )
+
+                        return render(
+                            request,
+                            'service/stock_adjustment.html',
+                            {'form': form}
+                        )
+
+                    # Retrieve the updated stock value.
+                    spare_part.refresh_from_db(
+                        fields=['quantity_in_stock']
+                    )
+
+                    new_stock = spare_part.quantity_in_stock
+
+                    # Calculate the previous stock.
+                    if adjustment_type == 'increase':
+                        previous_stock = new_stock - quantity
+                    else:
+                        previous_stock = new_stock + quantity
+
+                    # Record the adjustment in stock transaction history.
+                    StockTransaction.objects.create(
+                        spare_part=spare_part,
+                        transaction_type='adjustment',
+                        quantity=quantity,
+                        previous_stock=previous_stock,
+                        new_stock=new_stock,
+                        reason=f"{adjustment_type.title()}: {reason}",
+                        created_by=request.user,
+                    )
+
+                return redirect('admin_spare_parts')
+
+            except Exception:
+                form.add_error(
+                    None,
+                    'Unable to adjust stock. Please try again.'
+                )
+
+    return render(
+        request,
+        'service/stock_adjustment.html',
+        {'form': form}
+    )
+
+
+
+# ==========================================
+# ADMIN STOCK TRANSACTION HISTORY
+# ==========================================
+
+@login_required(login_url='login')
+def admin_stock_transaction_history(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    # Start with all transactions, including those belonging
+    # to inactive spare parts.
+    transactions = StockTransaction.objects.select_related(
+        'spare_part',
+        'created_by'
+    ).all()
+
+    # ==========================================
+    # TRIE PREFIX SEARCH + PARTIAL SEARCH
+    # ==========================================
+
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+
+        # Create a Trie containing all spare-part names
+        # and part numbers.
+        spare_part_trie = SparePartTrie()
+
+        spare_parts = SparePart.objects.only(
+            'id',
+            'name',
+            'part_number'
+        )
+
+        for part in spare_parts:
+
+            spare_part_trie.insert(
+                part.name,
+                part.id
+            )
+
+            spare_part_trie.insert(
+                part.part_number,
+                part.id
+            )
+
+        # Use the Trie algorithm to find prefix matches.
+        # Each search word is checked separately.
+        prefix_part_ids = set()
+
+        for word in search_query.lower().split():
+            prefix_part_ids.update(
+                spare_part_trie.search(word)
+            )
+
+        # Use Django ORM for partial matching.
+        # This also finds text appearing anywhere in a name
+        # or part number.
+        partial_query = Q()
+
+        for word in search_query.split():
+
+            partial_query |= (
+                Q(spare_part__name__icontains=word) |
+                Q(spare_part__part_number__icontains=word)
+            )
+
+        # Combine Trie prefix matches and partial matches.
+        # The OR condition avoids duplicate transactions.
+        transactions = transactions.filter(
+            Q(spare_part_id__in=prefix_part_ids) |
+            partial_query
+        )
+
+    # ==========================================
+    # TRANSACTION TYPE FILTER
+    # ==========================================
+
+    transaction_type = request.GET.get(
+        'transaction_type',
+        ''
+    )
+
+    valid_transaction_types = [
+        choice[0]
+        for choice in StockTransaction.TRANSACTION_TYPES
+    ]
+
+    if transaction_type in valid_transaction_types:
+
+        transactions = transactions.filter(
+            transaction_type=transaction_type
+        )
+
+    else:
+        transaction_type = ''
+
+    # ==========================================
+    # DATE FILTER
+    # ==========================================
+
+    start_date_input = request.GET.get('start_date', '')
+    end_date_input = request.GET.get('end_date', '')
+
+    start_date = parse_date(start_date_input)
+    end_date = parse_date(end_date_input)
+
+    if start_date:
+        transactions = transactions.filter(
+            created_at__date__gte=start_date
+        )
+
+    if end_date:
+        transactions = transactions.filter(
+            created_at__date__lte=end_date
+        )
+
+    # Show newest transactions first.
+    transactions = transactions.order_by('-created_at')
+
+    return render(
+        request,
+        'service/admin_stock_transaction_history.html',
+        {
+            'transactions': transactions,
+            'search_query': search_query,
+            'transaction_type': transaction_type,
+            'transaction_types': StockTransaction.TRANSACTION_TYPES,
+            'start_date': start_date_input,
+            'end_date': end_date_input,
         }
     )

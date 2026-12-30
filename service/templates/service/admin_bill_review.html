@@ -1,0 +1,350 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Review Service Bill | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_bill_review.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="bill-container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bill-success-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+        <!-- PAGE HEADING -->
+    <div class="page-heading">
+
+        <div>
+            <span class="bill-eyebrow">PAYMENT MANAGEMENT</span>
+            <h1>Review Service Bill</h1>
+            <p>Review the service charges before proceeding to payment.</p>
+        </div>
+
+        <a href="{% url 'admin_service_record_history' %}" class="back-btn">
+            Service History
+        </a>
+
+    </div>
+
+    <!-- CUSTOMER INFORMATION -->
+    <div class="bill-card">
+
+        <div class="section-heading">
+            <h2>Customer & Motorcycle Information</h2>
+        </div>
+
+        <div class="bill-details-grid">
+
+            <div class="bill-detail">
+                <strong>Customer Name</strong>
+                <span>
+                    {% if record.appointment %}
+                        {{ record.motorcycle.customer.name }}
+                    {% else %}
+                        {{ record.walkin_customer_name }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="bill-detail">
+                <strong>Customer Phone</strong>
+                <span>
+                    {% if record.appointment %}
+                        {{ record.motorcycle.customer.phone }}
+                    {% else %}
+                        {{ record.walkin_customer_phone }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="bill-detail">
+                <strong>Registration Number</strong>
+                <span>
+                    {% if record.appointment %}
+                        {{ record.motorcycle.registration_number }}
+                    {% else %}
+                        {{ record.walkin_registration_number }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="bill-detail">
+                <strong>Motorcycle</strong>
+                <span>
+                    {% if record.appointment %}
+                        {{ record.motorcycle.brand }} {{ record.motorcycle.model }}
+                    {% else %}
+                        {{ record.walkin_brand }} {{ record.walkin_model }}
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="bill-detail">
+                <strong>Service Record</strong>
+                <span>#{{ record.id }}</span>
+            </div>
+
+            <div class="bill-detail">
+                <strong>Service Date</strong>
+                <span>{{ record.service_date|date:"d M Y" }}</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SERVICE CHARGES -->
+    <div class="bill-card">
+
+        <div class="section-heading">
+            <h2>Service Charges</h2>
+        </div>
+
+        <div class="charge-row">
+            <div>
+                <strong>Labour Charge</strong>
+                <p>Service labour cost</p>
+            </div>
+
+            <span>Rs. {{ payment_summary.labor_charge|floatformat:2 }}</span>
+        </div>
+
+        <div class="charge-row">
+            <div>
+                <strong>Spare Parts Charge</strong>
+                <p>Cost of spare parts used</p>
+            </div>
+
+            <span>Rs. {{ payment_summary.parts_charge|floatformat:2 }}</span>
+        </div>
+
+        <!-- ADDITIONAL CHARGE FORM -->
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="additional-charge-section">
+
+                <h3>Additional Charge</h3>
+
+                <p>
+                    Add any legitimate extra work or miscellaneous
+                    charge with a clear description.
+                </p>
+
+                <div class="form-group">
+
+                    <label for="{{ form.extra_charge.id_for_label }}">
+                        Additional Amount (Rs.)
+                    </label>
+
+                    {% if payment_locked %}
+                        <input
+                            type="text"
+                            value="{{ payment_summary.extra_charge|floatformat:2 }}"
+                            disabled
+                        >
+                    {% else %}
+                        {{ form.extra_charge }}
+                    {% endif %}
+
+                    {% for error in form.extra_charge.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="{{ form.extra_charge_description.id_for_label }}">
+                        Description / Reason
+                    </label>
+
+                    {% if payment_locked %}
+                        <textarea disabled>{{ payment_summary.extra_charge_description }}</textarea>
+                    {% else %}
+                        {{ form.extra_charge_description }}
+                    {% endif %}
+
+                    {% for error in form.extra_charge_description.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL -->
+            <div class="bill-total">
+
+                <span>Total Service Amount</span>
+
+                <strong>
+                    Rs. {{ payment_summary.total_amount|floatformat:2 }}
+                </strong>
+
+            </div>
+
+            <!-- PAYMENT STATUS -->
+            <div class="payment-status-row">
+
+                <span>Payment Status</span>
+
+                <span class="payment-status {% if payment_summary.payment_status == 'paid' %}paid{% else %}unpaid{% endif %}">
+                    {{ payment_summary.get_payment_status_display }}
+                </span>
+
+            </div>
+            
+            {% if payment_summary.payment_status == 'paid' and payment_summary.service_record.invoice %}
+
+                <div class="invoice-download-section">
+
+                    <h3>Final Invoice</h3>
+
+                    <p>Your payment has been completed. Your invoice is ready.</p>
+
+                    <a
+                        href="{% url 'admin_download_invoice' payment_summary.service_record.invoice.id %}"
+                        class="invoice-download-btn"
+                    >
+                        Download PDF Invoice
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+            {% if payment_locked %}
+
+                <div class="locked-notice">
+                    This bill is locked because a payment is pending
+                    or has already been completed. Its amount cannot
+                    be changed.
+                </div>
+
+                {% if pending_khalti_payment %}
+
+                    <a
+                        href="{% url 'admin_khalti_qr_payment' record.id %}"
+                        class="payment-method-card khalti-card"
+                        style="display: flex; text-decoration: none; margin-top: 20px;"
+                    >
+                        <span class="payment-method-icon">
+                            <img src="{% static 'images/khalti-logo.jpg' %}" alt="Khalti">
+                        </span>
+
+                        <span class="payment-method-label khalti-label">
+                            View Khalti QR
+                        </span>
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <!-- SAVE BILL ACTION -->
+                <div class="bill-actions">
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="save_bill"
+                        class="save-bill-btn"
+                    >
+                        Save Bill
+                    </button>
+
+                    <a href="{% url 'admin_service_record_history' %}"
+                    class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+                <!-- PAYMENT METHOD SELECTION -->
+                {% if show_payment %}
+
+                    <div class="payment-method-section">
+
+                        <div class="payment-method-heading">
+                            <h3>Select Payment Method</h3>
+                            <p>Choose how the customer has paid for this service.</p>
+                        </div>
+
+                        <div class="payment-method-grid">
+
+                            <!-- CASH PAYMENT -->
+                            <button
+                                type="submit"
+                                name="action"
+                                value="confirm_cash_payment"
+                                class="payment-method-card cash-card"
+                                onclick="return confirm(
+                                    'Have you received the full cash amount of Rs. {{ payment_summary.total_amount|floatformat:2 }} from the customer?'
+                                );"
+                            >
+
+                                <span class="payment-icon cash-icon">
+                                    <icon-placeholder></icon-placeholder>
+                                    💵
+                                </span>
+
+                                <span class="payment-method-name">
+                                    Cash
+                                </span>
+
+                                <span class="payment-method-description">
+                                    Payment received at the counter
+                                </span>
+
+                                <span class="payment-method-label cash-label">
+                                    Available
+                                </span>
+
+                            </button>
+
+                            <!-- KHALTI PAYMENT -->
+                            <button
+                                type="submit"
+                                class="payment-method-card khalti-card"
+                                formaction="{% url 'initiate_khalti_payment' record.id %}"
+                                formmethod="POST"
+                            >
+                                <span class="payment-method-icon">
+                                    <img src="{% static 'images/khalti-logo.jpg' %}" alt="Khalti">
+                                </span>
+
+                                <span class="payment-method-label khalti-label">
+                                    Pay with Khalti
+                                </span>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

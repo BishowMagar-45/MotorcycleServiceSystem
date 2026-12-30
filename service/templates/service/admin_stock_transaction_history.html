@@ -1,0 +1,198 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Stock Transaction History | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_stock_transaction_history.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="stock-history-container">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+        <div>
+            <h1>Stock Transaction History</h1>
+            <p>Monitor all stock additions, usage, and adjustments.</p>
+        </div>
+
+        <a href="{% url 'admin_spare_parts' %}" class="back-btn">
+            Back to Inventory
+        </a>
+    </div>
+
+    <!-- SEARCH AND FILTERS -->
+    <div class="filter-card">
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search part name or part number..."
+                value="{{ search_query }}"
+            >
+
+            <select name="transaction_type">
+                <option value="">All Transaction Types</option>
+
+                {% for value, label in transaction_types %}
+                    <option value="{{ value }}"
+                        {% if transaction_type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="date-filter">
+                <label for="start_date">From</label>
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ start_date }}"
+                >
+            </div>
+
+            <div class="date-filter">
+                <label for="end_date">To</label>
+                <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    value="{{ end_date }}"
+                >
+            </div>
+
+            <button type="submit" class="search-btn">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'admin_stock_transaction_history' %}"
+               class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- TRANSACTION HISTORY -->
+    <div class="history-card">
+
+        <div class="table-heading">
+            <h2>Transaction Records</h2>
+            <span>{{ transactions|length }} transactions found</span>
+        </div>
+
+        {% regroup transactions by created_at.date as date_groups %}
+
+        {% for date_group in date_groups %}
+
+        <!-- EACH DATE HAS ITS OWN SECTION -->
+        <div class="date-group">
+
+            <div class="date-heading">
+                <h3>
+                    {{ date_group.grouper|date:"l, d F Y" }}
+                </h3>
+
+                <span>
+                    {{ date_group.list|length }} transactions
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Part Name</th>
+                            <th>Part Number</th>
+                            <th>Transaction Type</th>
+                            <th>Quantity</th>
+                            <th>Previous Stock</th>
+                            <th>New Stock</th>
+                            <th>Reason</th>
+                            <th>Performed By</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaction in date_group.list %}
+
+                        <tr>
+
+                            <td class="part-name">
+                                {{ transaction.spare_part.name }}
+                            </td>
+
+                            <td>
+                                {{ transaction.spare_part.part_number }}
+                            </td>
+
+                            <td>
+                                <span class="transaction-badge {{ transaction.transaction_type }}">
+                                    {{ transaction.get_transaction_type_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>{{ transaction.quantity }}</strong>
+                            </td>
+
+                            <td>
+                                {{ transaction.previous_stock }}
+                            </td>
+
+                            <td>
+                                <strong>{{ transaction.new_stock }}</strong>
+                            </td>
+
+                            <td class="reason-cell">
+                                {{ transaction.reason|default:"—" }}
+                            </td>
+
+                            <td>
+                                {% if transaction.created_by %}
+                                    {{ transaction.created_by.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </td>
+
+                            <td class="date-cell">
+                                {{ transaction.created_at|date:"h:i A" }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-message">
+            <h3>No Transactions Found</h3>
+            <p>There are no stock transactions matching your search or filters.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

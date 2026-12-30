@@ -1,0 +1,203 @@
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Spare Parts | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_spare_parts.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="inventory-container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Spare Parts Inventory</h1>
+            <p>Manage spare parts and monitor available stock.</p>
+        </div>
+
+        <div class="heading-actions">
+
+            <a href="{% url 'stock_in' %}" class="add-btn">
+                + Stock In
+            </a>
+
+            <a href="{% url 'stock_adjustment' %}" class="add-btn">
+                Stock Adjustment
+            </a>
+
+            <a href="{% url 'add_spare_part' %}" class="add-btn">
+                + Add Spare Part
+            </a>
+            <a href="{% url 'admin_stock_transaction_history' %}" class="add-btn">
+                Stock History
+            </a>
+
+        </div>
+    </div>
+
+    <!-- SEARCH AND FILTERS -->
+    <div class="filter-card">
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search name, part number, brand..."
+                value="{{ search_query }}"
+            >
+
+            <select name="status">
+                <option value="active" {% if status == 'active' %}selected{% endif %}>
+                    Active Parts
+                </option>
+                <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>
+                    Inactive Parts
+                </option>
+                <option value="all" {% if status == 'all' %}selected{% endif %}>
+                    All Parts
+                </option>
+            </select>
+
+            <select name="stock_status">
+                <option value="" {% if not stock_status %}selected{% endif %}>
+                    All Stock Levels
+                </option>
+                <option value="out" {% if stock_status == 'out' %}selected{% endif %}>
+                    Out of Stock
+                </option>
+                <option value="low" {% if stock_status == 'low' %}selected{% endif %}>
+                    Low Stock
+                </option>
+                <option value="sufficient" {% if stock_status == 'sufficient' %}selected{% endif %}>
+                    Sufficient Stock
+                </option>
+            </select>
+
+            <button type="submit" class="search-btn">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'admin_spare_parts' %}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- INVENTORY TABLE -->
+    <div class="inventory-card">
+
+        <div class="table-heading">
+            <h2>Inventory List</h2>
+            <span>{{ parts|length }} parts found</span>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Part Name</th>
+                        <th>Part Number</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Available Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for part in parts %}
+
+                    <tr>
+
+                        <td class="part-name">{{ part.name }}</td>
+                        <td>{{ part.part_number }}</td>
+                        <td>{{ part.brand|default:"—" }}</td>
+                        <td>{{ part.category|default:"—" }}</td>
+                        <td>Rs. {{ part.purchase_price }}</td>
+                        <td>Rs. {{ part.unit_price }}</td>
+
+                        <td>
+                            <strong>{{ part.quantity_in_stock }}</strong>
+
+                            {% if part.quantity_in_stock == 0 %}
+                                <span class="stock-badge out">Out of Stock</span>
+                            {% elif part.quantity_in_stock <= part.minimum_stock_level %}
+                                <span class="stock-badge low">Low Stock</span>
+                            {% else %}
+                                <span class="stock-badge sufficient">Available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if part.is_active %}
+                                <span class="status-badge active">Active</span>
+                            {% else %}
+                                <span class="status-badge inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+
+                                <a href="{% url 'edit_spare_part' part.id %}"
+                                   class="edit-btn">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'toggle_spare_part_status' part.id %}"
+                                      onsubmit="return confirm('Are you sure you want to change this spare part status?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="{% if part.is_active %}deactivate-btn{% else %}activate-btn{% endif %}">
+
+                                        {% if part.is_active %}
+                                            Deactivate
+                                        {% else %}
+                                            Activate
+                                        {% endif %}
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            <h3>No Spare Parts Found</h3>
+                            <p>Try changing your search or filter.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

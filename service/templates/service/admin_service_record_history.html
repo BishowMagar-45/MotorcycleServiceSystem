@@ -308,6 +308,67 @@
 
                             </div>
 
+                            <!-- INVOICE INFORMATION -->
+                            <div class="invoice-history-section">
+
+                                <div class="invoice-history-heading">
+                                    <div>
+                                        <h4>Invoice Information</h4>
+                                        <p>Final payment invoice for this servicing record.</p>
+                                    </div>
+
+                                    {% if record.history_invoice %}
+                                        <span class="invoice-paid-badge">Paid</span>
+                                    {% else %}
+                                        <span class="invoice-unavailable-badge">Unavailable</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if record.history_invoice %}
+
+                                    <div class="invoice-history-details">
+
+                                        <div class="invoice-number">
+                                            <span>Invoice Number</span>
+                                            <strong>
+                                                {{ record.history_invoice.invoice_number }}
+                                            </strong>
+                                        </div>
+
+                                        <div class="invoice-history-actions">
+
+                                            <a
+                                                href="{% url 'admin_download_invoice' record.history_invoice.id %}?view=1"
+                                                class="invoice-view-btn"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <span>👁</span>
+                                                View Invoice
+                                            </a>
+
+                                            <a
+                                                href="{% url 'admin_download_invoice' record.history_invoice.id %}"
+                                                class="invoice-download-btn"
+                                            >
+                                                <span>⬇</span>
+                                                Download PDF
+                                            </a>
+
+                                        </div>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <p class="invoice-unavailable-message">
+                                        No paid invoice is currently available for this service record.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
                             <!-- READ ONLY NOTICE -->
                             <div class="history-notice">
                                 <span>✓</span>

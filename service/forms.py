@@ -2,12 +2,15 @@ from django import forms
 from django.contrib.auth.models import User
 from django.utils import timezone
 from datetime import time
+from django.forms import inlineformset_factory, BaseInlineFormSet
 
 from .models import (
     Customer,
     Motorcycle,
     Appointment,
-    ServiceRecord
+    ServiceRecord,
+    SparePart,
+    ServicePart,
 )
 
 
@@ -392,6 +395,19 @@ class ServiceRecordForm(forms.ModelForm):
 
 class ServiceCompletionForm(forms.ModelForm):
 
+    # Labour charge is entered separately from ServiceRecord.service_cost.
+    # It will be stored in the Invoice model later.
+    labor_charge = forms.DecimalField(
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+        required=True,
+        error_messages={
+            'min_value': 'Labour charge cannot be negative.',
+            'required': 'Please enter the labour charge.',
+        }
+    )
+
     class Meta:
         model = ServiceRecord
 
@@ -399,14 +415,12 @@ class ServiceCompletionForm(forms.ModelForm):
             'service_type',
             'problem_found',
             'work_performed',
-            'service_cost',
         ]
 
         widgets = {
             'problem_found': forms.Textarea(
                 attrs={'rows': 3}
             ),
-
             'work_performed': forms.Textarea(
                 attrs={'rows': 3}
             ),
@@ -418,4 +432,258 @@ class ServiceCompletionForm(forms.ModelForm):
         self.fields['service_type'].required = True
         self.fields['problem_found'].required = True
         self.fields['work_performed'].required = True
-        self.fields['service_cost'].required = True
+
+
+# ==========================================
+# SERVICE PART FORM
+# ==========================================
+
+class ServicePartForm(forms.ModelForm):
+
+    quantity_used = forms.IntegerField(
+        min_value=1,
+        required=True,
+        error_messages={
+            'min_value': 'Quantity must be at least 1.',
+            'required': 'Please enter the quantity used.',
+        }
+    )
+
+    class Meta:
+        model = ServicePart
+
+        # Unit price is intentionally excluded.
+        # The server will obtain the actual selling price
+        # from the SparePart database record.
+        fields = [
+            'spare_part',
+            'quantity_used',
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Only active spare parts can be selected.
+        self.fields['spare_part'].queryset = SparePart.objects.filter(
+            is_active=True
+        ).order_by('name')
+
+
+# ==========================================
+# SERVICE PART FORMSET
+# ==========================================
+
+class BaseServicePartFormSet(BaseInlineFormSet):
+
+    def clean(self):
+        super().clean()
+
+        selected_parts = set()
+
+        for form in self.forms:
+
+            if not hasattr(form, 'cleaned_data'):
+                continue
+
+            # Ignore empty forms and forms marked for deletion.
+            if form.cleaned_data.get('DELETE', False):
+                continue
+
+            spare_part = form.cleaned_data.get('spare_part')
+
+            if not spare_part:
+                continue
+
+            # Prevent selecting the same spare part twice.
+            if spare_part.id in selected_parts:
+                raise forms.ValidationError(
+                    'The same spare part cannot be added more than once.'
+                )
+
+            selected_parts.add(spare_part.id)
+
+
+# ==========================================
+# SERVICE PART INLINE FORMSET
+# ==========================================
+
+ServicePartFormSet = inlineformset_factory(
+    ServiceRecord,
+    ServicePart,
+    form=ServicePartForm,
+    formset=BaseServicePartFormSet,
+    fields=['spare_part', 'quantity_used'],
+    extra=1,
+    can_delete=True,
+    min_num=0,
+    validate_min=False,
+)
+
+# ==========================================
+# SPARE PART FORM
+# ==========================================
+
+class SparePartForm(forms.ModelForm):
+
+    class Meta:
+        model = SparePart
+
+        fields = [
+            'name',
+            'part_number',
+            'brand',
+            'category',
+            'description',
+            'purchase_price',
+            'unit_price',
+            'minimum_stock_level',
+        ]
+
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
+
+    def clean_part_number(self):
+        part_number = self.cleaned_data['part_number'].strip().upper()
+
+        existing_part = SparePart.objects.filter(
+            part_number__iexact=part_number
+        ).exclude(
+            pk=self.instance.pk
+        )
+
+        if existing_part.exists():
+            raise forms.ValidationError(
+                "A spare part with this part number already exists."
+            )
+
+        return part_number
+
+
+# ==========================================
+# STOCK IN FORM
+# ==========================================
+
+class StockInForm(forms.Form):
+
+    spare_part = forms.ModelChoiceField(
+        queryset=SparePart.objects.all(),
+        empty_label="Select Spare Part"
+    )
+
+    quantity = forms.IntegerField(
+        min_value=1,
+        error_messages={
+            'min_value': 'Quantity must be at least 1.',
+            'required': 'Please enter the quantity received.',
+        }
+    )
+
+    reason = forms.CharField(
+        required=True,
+        max_length=500,
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'Example: New purchase from supplier'
+        })
+    )
+
+
+
+# ==========================================
+# STOCK ADJUSTMENT FORM
+# ==========================================
+
+class StockAdjustmentForm(forms.Form):
+
+    ADJUSTMENT_CHOICES = [
+        ('increase', 'Increase Stock'),
+        ('decrease', 'Decrease Stock'),
+    ]
+
+    spare_part = forms.ModelChoiceField(
+        queryset=SparePart.objects.all(),
+        empty_label="Select Spare Part"
+    )
+
+    adjustment_type = forms.ChoiceField(
+        choices=ADJUSTMENT_CHOICES
+    )
+
+    quantity = forms.IntegerField(
+        min_value=1,
+        error_messages={
+            'min_value': 'Quantity must be at least 1.',
+            'required': 'Please enter the adjustment quantity.',
+        }
+    )
+
+    reason = forms.CharField(
+        required=True,
+        max_length=500,
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'Example: 2 units damaged during storage'
+        })
+    )
+
+    def clean_reason(self):
+        reason = self.cleaned_data['reason'].strip()
+
+        if not reason:
+            raise forms.ValidationError(
+                'Please provide a reason for the stock adjustment.'
+            )
+
+        return reason
+
+
+# ==========================================
+# SERVICE BILL REVIEW FORM
+# ==========================================
+
+class ServiceBillReviewForm(forms.Form):
+
+    extra_charge = forms.DecimalField(
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+        required=True,
+        initial=0,
+        label="Additional Charge",
+        error_messages={
+            'min_value': 'Additional charge cannot be negative.',
+            'required': 'Please enter the additional charge.',
+        }
+    )
+
+    extra_charge_description = forms.CharField(
+        max_length=255,
+        required=False,
+        label="Reason for Additional Charge",
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'Example: Additional repair work'
+        })
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        extra_charge = cleaned_data.get('extra_charge')
+        description = cleaned_data.get(
+            'extra_charge_description'
+        )
+
+        if extra_charge and extra_charge > 0:
+
+            if not description or not description.strip():
+                self.add_error(
+                    'extra_charge_description',
+                    'Please provide a reason for the additional charge.'
+                )
+
+        if description:
+            cleaned_data['extra_charge_description'] = description.strip()
+
+        return cleaned_data
