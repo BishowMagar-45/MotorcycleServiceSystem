@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -26,6 +27,19 @@
 
         <div class="nav-links">
             <a href="{% url 'home' %}">Home</a>
+
+            <!-- NOTIFICATIONS -->
+            <a href="{% url 'customer_notifications' %}" class="notification-link">
+                <span class="notification-icon">🔔</span>
+                Notifications
+
+                {% if unread_notification_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notification_count }}
+                    </span>
+                {% endif %}
+            </a>
+
             <a href="{% url 'logout' %}" class="logout">Logout</a>
         </div>
     </nav>

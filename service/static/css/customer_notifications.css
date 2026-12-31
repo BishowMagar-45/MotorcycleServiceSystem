@@ -1,0 +1,428 @@
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.page-header {
+    background: linear-gradient(120deg, #0754d8, #1685ff);
+    color: white;
+    padding: 55px 7%;
+}
+
+.page-header span {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.page-header p {
+    font-size: 15px;
+    opacity: 0.9;
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
+.notification-container {
+    width: 86%;
+    max-width: 1100px;
+    margin: 45px auto;
+}
+
+/* ==========================================
+   NOTIFICATION HEADING
+========================================== */
+
+.notification-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.notification-heading h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+.notification-heading p {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-count {
+    background: #eaf2ff;
+    color: #0866ff;
+    padding: 9px 16px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   NOTIFICATION LIST
+========================================== */
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* ==========================================
+   NOTIFICATION CARD
+========================================== */
+
+.notification-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    position: relative;
+
+    padding: 22px;
+    background: white;
+
+    border: 1px solid #e4ebf4;
+    border-radius: 13px;
+
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.04);
+
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 23px rgba(23, 43, 77, 0.08);
+}
+
+/* UNREAD NOTIFICATION */
+
+.notification-card.unread {
+    background: #f5f9ff;
+    border-left: 4px solid #0866ff;
+}
+
+/* READ NOTIFICATION */
+
+.notification-card.read {
+    border-left: 4px solid #dce4ef;
+}
+
+/* ==========================================
+   NOTIFICATION ICON
+========================================== */
+
+.notification-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #eaf2ff;
+    border-radius: 12px;
+
+    font-size: 23px;
+}
+
+/* ==========================================
+   NOTIFICATION CONTENT
+========================================== */
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+
+.notification-title-row h3 {
+    font-size: 16px;
+    color: #172b4d;
+    overflow-wrap: anywhere;
+}
+
+/* NEW LABEL */
+
+.unread-label {
+    background: #0866ff;
+    color: white;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* NOTIFICATION TYPE */
+
+.notification-type {
+    display: inline-block;
+    color: #0866ff;
+    background: #eaf2ff;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* NOTIFICATION MESSAGE */
+
+.notification-message {
+    color: #52647e;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+}
+
+/* NOTIFICATION DATE */
+
+.notification-date {
+    color: #8996a8;
+    font-size: 11px;
+}
+
+/* ==========================================
+   UNREAD DOT
+========================================== */
+
+.unread-dot {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    background: #0866ff;
+    border-radius: 50%;
+    margin-top: 7px;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.notification-empty {
+    background: white;
+    text-align: center;
+    padding: 60px 25px;
+    border: 1px solid #e4ebf4;
+    border-radius: 14px;
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.notification-empty h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    margin-bottom: 10px;
+    color: #172b4d;
+}
+
+.notification-empty p {
+    max-width: 500px;
+    margin: auto;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   BACK TO DASHBOARD
+========================================== */
+
+.back-link {
+    display: inline-block;
+    margin-top: 30px;
+    color: #0866ff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 768px) {
+
+    .page-header {
+        padding: 40px 6%;
+    }
+
+    .page-header h1 {
+        font-size: 35px;
+    }
+
+    .notification-container {
+        width: 90%;
+        margin: 30px auto;
+    }
+
+    .notification-card {
+        padding: 18px;
+    }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 480px) {
+
+    .notification-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification-card {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .notification-icon {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        font-size: 19px;
+    }
+
+    .notification-title-row h3 {
+        font-size: 14px;
+    }
+
+    .notification-message {
+        font-size: 13px;
+    }
+
+    .notification-empty {
+        padding: 45px 18px;
+    }
+}
+
+
+/* ==========================================
+   CLICKABLE UNREAD NOTIFICATIONS
+========================================== */
+
+.notification-form {
+    width: 100%;
+    margin: 0;
+}
+
+.notification-card.unread {
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+}
+
+.notification-card.unread:hover {
+    background: #eaf2ff;
+    border-color: #0866ff;
+}
+
+.notification-card.unread:focus-visible {
+    outline: 3px solid #0866ff;
+    outline-offset: 3px;
+}
+
+/* MARK AS READ HINT */
+
+.mark-read-hint {
+    display: inline-block;
+    margin-top: 9px;
+    color: #0866ff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* READ NOTIFICATIONS */
+
+.notification-card.read {
+    cursor: default;
+}
+
+
+/* ==========================================
+   MARK AS READ BUTTON
+========================================== */
+
+.mark-read-form {
+    margin-top: 10px;
+}
+
+.mark-read-btn {
+    background: transparent;
+    border: none;
+    color: #0866ff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.mark-read-btn:hover {
+    text-decoration: underline;
+}
+
+.mark-read-btn:focus-visible {
+    outline: 2px solid #0866ff;
+    outline-offset: 4px;
+}
+
+/* ==========================================
+   BOOK APPOINTMENT BUTTON
+========================================== */
+
+.book-appointment-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: #0866ff;
+    color: white;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.25s, transform 0.25s;
+}
+
+.book-appointment-btn:hover {
+    background: #0754d8;
+    transform: translateY(-2px);
+}
+
+.book-appointment-btn:focus-visible {
+    outline: 3px solid #1685ff;
+    outline-offset: 3px;
+}

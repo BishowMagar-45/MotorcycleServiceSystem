@@ -1,15 +1,27 @@
 
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
 .container {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     color: #334155;
+    box-sizing: border-box;
 }
 
-/* PAGE HEADING */
+.container * {
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
 
 .page-heading {
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .page-heading h1 {
@@ -25,24 +37,180 @@
     line-height: 1.5;
 }
 
-/* APPOINTMENT SECTIONS */
+
+/* ==========================================
+   FILTER CARD
+========================================== */
+
+.filter-card {
+    background: #ffffff;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.filter-form {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.search-group {
+    flex: 2;
+    min-width: 220px;
+}
+
+.filter-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.filter-group input {
+    width: 100%;
+    height: 42px;
+    padding: 10px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.filter-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.filter-group input::placeholder {
+    color: #94a3b8;
+}
+
+
+/* ==========================================
+   FILTER BUTTONS
+========================================== */
+
+.filter-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-btn,
+.clear-btn {
+    height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 7px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.filter-btn {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.filter-btn:hover {
+    background: #1d4ed8;
+}
+
+.clear-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.clear-btn:hover {
+    background: #cbd5e1;
+}
+
+
+/* ==========================================
+   MAIN APPOINTMENT SECTIONS
+========================================== */
 
 .appointment-section {
-    margin-bottom: 35px;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 .section-heading {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 15px;
+    padding: 17px 20px;
+    margin: 0;
+    background: #f8fafc;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
+}
+
+.section-heading::-webkit-details-marker {
+    display: none;
+}
+
+.section-heading::marker {
+    display: none;
+    content: "";
+}
+
+.section-heading:hover {
+    background: #f1f5f9;
 }
 
 .section-heading h2 {
+    flex: 1;
     font-size: 18px;
     color: #172554;
     font-weight: 650;
+    margin: 0;
 }
+
+.section-heading:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -3px;
+}
+
+.section-expand-icon {
+    color: #64748b;
+    font-size: 21px;
+    transition: transform 0.2s ease;
+}
+
+.appointment-section[open] .section-expand-icon {
+    transform: rotate(180deg);
+    color: #2563eb;
+}
+
+
+/* ==========================================
+   SECTION COUNT BADGES
+========================================== */
 
 .count {
     min-width: 27px;
@@ -71,16 +239,124 @@
     color: #475569;
 }
 
-/* APPOINTMENT ROW */
+
+/* ==========================================
+   DATE GROUP DROPDOWN
+========================================== */
+
+.date-group {
+    margin: 12px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.date-group:hover {
+    border-color: #93c5fd;
+}
+
+.date-group[open] {
+    border-color: #93c5fd;
+}
+
+.date-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 18px;
+    cursor: pointer;
+    list-style: none;
+    background: #ffffff;
+    transition: background 0.2s ease;
+}
+
+.date-summary::-webkit-details-marker {
+    display: none;
+}
+
+.date-summary::marker {
+    display: none;
+    content: "";
+}
+
+.date-summary:hover {
+    background: #f8fafc;
+}
+
+.date-summary:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -3px;
+}
+
+.date-summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.date-summary-info strong {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.calendar-icon {
+    font-size: 17px;
+    line-height: 1;
+}
+
+.date-summary-info span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.date-group[open] > .date-summary {
+    background: #eff6ff;
+}
+
+.date-group > .date-summary .expand-icon {
+    transition: transform 0.2s ease;
+}
+
+.date-group[open] > .date-summary .expand-icon {
+    transform: rotate(180deg);
+    color: #2563eb;
+}
+
+
+/* ==========================================
+   APPOINTMENTS INSIDE DATE GROUP
+========================================== */
+
+.date-appointments {
+    padding: 12px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+
+/* ==========================================
+   INDIVIDUAL APPOINTMENT ROW
+========================================== */
 
 .appointment-item {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 9px;
     margin-bottom: 10px;
     overflow: hidden;
     transition: border-color 0.2s ease,
                 box-shadow 0.2s ease;
+}
+
+.appointment-item:last-child {
+    margin-bottom: 0;
 }
 
 .appointment-item:hover {
@@ -93,7 +369,10 @@
     box-shadow: 0 3px 12px rgba(37, 99, 235, 0.07);
 }
 
-/* SUMMARY */
+
+/* ==========================================
+   APPOINTMENT SUMMARY
+========================================== */
 
 .appointment-summary {
     display: grid;
@@ -122,7 +401,10 @@
     border-radius: 9px;
 }
 
-/* DATE AND TIME */
+
+/* ==========================================
+   APPOINTMENT TIME
+========================================== */
 
 .summary-time {
     color: #2563eb;
@@ -139,7 +421,10 @@
     margin-top: 3px;
 }
 
-/* CUSTOMER AND MOTORCYCLE */
+
+/* ==========================================
+   CUSTOMER AND MOTORCYCLE
+========================================== */
 
 .summary-info {
     min-width: 0;
@@ -162,7 +447,10 @@
     overflow-wrap: anywhere;
 }
 
-/* STATUS BADGES */
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
 
 .status {
     display: inline-flex;
@@ -200,7 +488,10 @@
     color: #475569;
 }
 
-/* EXPAND ICON */
+
+/* ==========================================
+   EXPAND ICON
+========================================== */
 
 .expand-icon {
     color: #64748b;
@@ -214,7 +505,10 @@
     color: #2563eb;
 }
 
-/* APPOINTMENT DETAILS */
+
+/* ==========================================
+   APPOINTMENT DETAILS
+========================================== */
 
 .appointment-details {
     padding: 22px 20px;
@@ -258,7 +552,10 @@
     padding: 15px;
 }
 
-/* STATUS NOTICES */
+
+/* ==========================================
+   STATUS NOTICES
+========================================== */
 
 .appointment-notice {
     padding: 11px 14px;
@@ -293,7 +590,10 @@
     color: #166534;
 }
 
-/* ACTION BUTTONS */
+
+/* ==========================================
+   ACTION BUTTONS
+========================================== */
 
 .actions {
     display: flex;
@@ -346,27 +646,78 @@
     background: #15803d;
 }
 
-/* EMPTY MESSAGE */
+
+/* ==========================================
+   EMPTY MESSAGE
+========================================== */
 
 .empty {
     background: #ffffff;
     border: 1px dashed #cbd5e1;
     border-radius: 10px;
     padding: 28px 20px;
+    margin: 12px 15px;
     text-align: center;
     color: #64748b;
     font-size: 13px;
 }
 
-/* RESPONSIVE DESIGN */
+.no-results {
+    margin: 20px 0;
+    padding: 40px 20px;
+}
+
+.no-results strong {
+    display: block;
+    color: #172554;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.no-results p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
 
 @media (max-width: 800px) {
+
     .appointment-summary {
         grid-template-columns: 100px minmax(0, 1fr) auto 18px;
         gap: 12px;
         padding: 15px;
     }
+
 }
+
+
+@media (max-width: 700px) {
+
+    .filter-form {
+        align-items: stretch;
+    }
+
+    .filter-group,
+    .search-group {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .filter-buttons {
+        width: 100%;
+    }
+
+    .filter-btn,
+    .clear-btn {
+        flex: 1;
+    }
+
+}
+
 
 @media (max-width: 600px) {
 
@@ -374,8 +725,28 @@
         font-size: 23px;
     }
 
+    .filter-card {
+        padding: 17px;
+    }
+
+    .section-heading {
+        padding: 15px;
+    }
+
     .section-heading h2 {
         font-size: 16px;
+    }
+
+    .date-group {
+        margin: 10px;
+    }
+
+    .date-summary {
+        padding: 13px;
+    }
+
+    .date-appointments {
+        padding: 9px;
     }
 
     .appointment-summary {
@@ -398,7 +769,7 @@
         grid-row: 1;
     }
 
-    .expand-icon {
+    .appointment-summary > .expand-icon {
         grid-column: 3;
         grid-row: 1;
     }
@@ -425,4 +796,5 @@
     .actions button {
         width: 100%;
     }
+
 }

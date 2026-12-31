@@ -59,6 +59,32 @@ nav {
     color: #0866ff;
 }
 
+/* NOTIFICATION LINK */
+.notification-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+}
+
+.notification-icon {
+    font-size: 17px;
+}
+
+.notification-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #e53935;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+
 .logout {
     background: #0866ff;
     color: white !important;

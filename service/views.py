@@ -7,10 +7,10 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.db import transaction, IntegrityError
-from django.db.models import Q, F
+from django.db.models import Q, F, Count, Sum
 from itertools import groupby
 from django.utils.dateparse import parse_date
-from .trie import SparePartTrie
+
 from django.urls import reverse
 from django.conf import settings
 
@@ -43,6 +43,11 @@ from .models import (
     Payment,
     Invoice,
     Notification,
+)
+
+from .trie import (
+    SparePartTrie, 
+    SearchTrie,
 )
 
 #imports for the pdf geenration
@@ -107,6 +112,7 @@ def register(request):
     )
 
 
+
 # ==========================================
 # LOGIN
 # ==========================================
@@ -125,7 +131,12 @@ def customer_login(request):
         )
 
         if user is not None:
+
             login(request, user)
+
+            if user.is_staff:
+                return redirect('admin_dashboard')
+
             return redirect('home')
 
         else:
@@ -134,6 +145,7 @@ def customer_login(request):
             })
 
     return render(request, 'service/login.html')
+
 
 
 # ==========================================
@@ -231,6 +243,28 @@ def customer_notifications(request):
             'unread_notification_count': unread_notification_count,
         }
     )
+
+# Mark as read
+@login_required(login_url='login')
+def mark_notification_read(request, notification_id):
+
+    # Only POST requests are allowed.
+    if request.method != 'POST':
+        return redirect('customer_notifications')
+
+    # Find only notifications belonging to the logged-in customer.
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        customer__user=request.user
+    )
+
+    # Mark notification as read.
+    if not notification.is_read:
+        notification.is_read = True
+        notification.save(update_fields=['is_read'])
+
+    return redirect('customer_notifications')
 
 
 # ==========================================
@@ -627,6 +661,383 @@ def customer_view_invoice(request, invoice_id):
     return response
 
 
+
+# ==========================================
+# ADMIN DASHBOARD
+# ==========================================
+
+@login_required(login_url='login')
+def admin_dashboard(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    today = timezone.localdate()
+
+    # ==========================================
+    # DASHBOARD DATE FILTER
+    # ==========================================
+
+    selected_filter = request.GET.get('filter', 'today')
+
+    if selected_filter not in ['today', 'overall']:
+        selected_filter = 'today'
+
+    # ==========================================
+    # MAIN STATISTICS
+    # ==========================================
+
+    if selected_filter == 'today':
+
+        total_appointments = Appointment.objects.filter(
+            appointment_date=today
+        ).count()
+
+        total_service_records = ServiceRecord.objects.filter(
+            service_date=today
+        ).count()
+
+        total_customers = Customer.objects.filter(
+            created_at__date=today
+        ).count()
+
+        total_motorcycles = Motorcycle.objects.filter(
+            created_at__date=today
+        ).count()
+
+    else:
+
+        total_appointments = Appointment.objects.count()
+
+        total_service_records = ServiceRecord.objects.count()
+
+        total_customers = Customer.objects.count()
+
+        total_motorcycles = Motorcycle.objects.count()
+
+
+    # ==========================================
+    # APPOINTMENT AND WALK-IN CUSTOMERS
+    # ==========================================
+
+    if selected_filter == 'today':
+
+        appointment_customers = ServiceRecord.objects.filter(
+            service_date=today,
+            appointment__isnull=False
+        ).count()
+
+        walkin_customers = ServiceRecord.objects.filter(
+            service_date=today,
+            appointment__isnull=True
+        ).count()
+
+    else:
+
+        appointment_customers = ServiceRecord.objects.filter(
+            appointment__isnull=False
+        ).count()
+
+        walkin_customers = ServiceRecord.objects.filter(
+            appointment__isnull=True
+        ).count()
+
+    # Active services are independent of the date filter.
+    active_services = ServiceRecord.objects.filter(
+        status__in=['pending', 'in_progress']
+    ).count()
+
+    # ==========================================
+    # LOW STOCK PARTS
+    # ==========================================
+
+    low_stock_parts = SparePart.objects.filter(
+        is_active=True,
+        quantity_in_stock__lte=F('minimum_stock_level')
+    ).order_by(
+        'quantity_in_stock'
+    )[:5]
+
+    low_stock_count = SparePart.objects.filter(
+        is_active=True,
+        quantity_in_stock__lte=F('minimum_stock_level')
+    ).count()
+
+    
+    # ==========================================
+    # APPOINTMENT TREND
+    # ==========================================
+
+    # Calculate the Sunday of the current week.
+    sunday_offset = (today.weekday() + 1) % 7
+    start_date = today - timedelta(days=sunday_offset)
+
+    appointment_counts = Appointment.objects.filter(
+        appointment_date__gte=start_date,
+        appointment_date__lte=today
+    ).values(
+        'appointment_date'
+    ).annotate(
+        total=Count('id')
+    )
+
+    appointment_count_map = {
+        item['appointment_date']: item['total']
+        for item in appointment_counts
+    }
+
+    appointment_chart_labels = []
+    appointment_chart_data = []
+
+    for day_offset in range(7):
+
+        chart_date = start_date + timedelta(days=day_offset)
+
+        appointment_chart_labels.append(
+            chart_date.strftime('%a')
+        )
+
+        # Future days remain empty.
+        if chart_date <= today:
+            appointment_chart_data.append(
+                appointment_count_map.get(chart_date, 0)
+            )
+        else:
+            appointment_chart_data.append(None)
+
+
+
+    # ==========================================
+    # COMPLETED SERVICES TREND
+    # APPOINTMENT VS WALK-IN CUSTOMERS
+    # ==========================================
+
+    # Completed services from appointment customers.
+    appointment_service_counts = ServiceRecord.objects.filter(
+        status='completed',
+        service_date__gte=start_date,
+        service_date__lte=today,
+        appointment__isnull=False
+    ).values(
+        'service_date'
+    ).annotate(
+        total=Count('id')
+    )
+
+    appointment_service_map = {
+        item['service_date']: item['total']
+        for item in appointment_service_counts
+    }
+
+    # Completed services from walk-in customers.
+    walkin_service_counts = ServiceRecord.objects.filter(
+        status='completed',
+        service_date__gte=start_date,
+        service_date__lte=today,
+        appointment__isnull=True
+    ).values(
+        'service_date'
+    ).annotate(
+        total=Count('id')
+    )
+
+    walkin_service_map = {
+        item['service_date']: item['total']
+        for item in walkin_service_counts
+    }
+
+    completed_service_chart_labels = []
+    appointment_service_chart_data = []
+    walkin_service_chart_data = []
+
+    for day_offset in range(7):
+
+        chart_date = start_date + timedelta(days=day_offset)
+
+        completed_service_chart_labels.append(
+            chart_date.strftime('%a')
+        )
+
+        # Future days remain empty.
+        if chart_date <= today:
+
+            appointment_service_chart_data.append(
+                appointment_service_map.get(chart_date, 0)
+            )
+
+            walkin_service_chart_data.append(
+                walkin_service_map.get(chart_date, 0)
+            )
+
+        else:
+
+            appointment_service_chart_data.append(None)
+            walkin_service_chart_data.append(None)
+
+        # ==========================================
+    # REVENUE TREND - CURRENT WEEK
+    # SUNDAY TO SATURDAY
+    # ==========================================
+
+    revenue_counts = Payment.objects.filter(
+        status='completed',
+        paid_at__date__gte=start_date,
+        paid_at__date__lte=today
+    ).values(
+        'paid_at__date'
+    ).annotate(
+        total=Sum('amount')
+    )
+
+    revenue_count_map = {
+        item['paid_at__date']: item['total']
+        for item in revenue_counts
+    }
+
+    revenue_chart_labels = []
+    revenue_chart_data = []
+
+    for day_offset in range(7):
+
+        chart_date = start_date + timedelta(days=day_offset)
+
+        revenue_chart_labels.append(
+            chart_date.strftime('%a')
+        )
+
+        # Future days remain empty.
+        if chart_date <= today:
+            revenue_chart_data.append(
+                float(revenue_count_map.get(chart_date, 0))
+            )
+        else:
+            revenue_chart_data.append(None)
+
+    # ==========================================
+    # SERVICE STATUS CHART
+    # ==========================================
+
+    service_status_counts = ServiceRecord.objects.values(
+        'status'
+    ).annotate(
+        total=Count('id')
+    )
+
+    service_status_map = {
+        item['status']: item['total']
+        for item in service_status_counts
+    }
+
+    service_chart_labels = [
+        'Pending',
+        'In Progress',
+        'Completed'
+    ]
+
+    service_chart_data = [
+        service_status_map.get('pending', 0),
+        service_status_map.get('in_progress', 0),
+        service_status_map.get('completed', 0)
+    ]
+
+    # ==========================================
+    # RECENT APPOINTMENTS
+    # ==========================================
+
+    recent_appointments = Appointment.objects.select_related(
+        'motorcycle',
+        'motorcycle__customer'
+    ).order_by(
+        '-created_at'
+    )[:5]
+
+    # ==========================================
+    # RECENT SERVICE RECORDS
+    # ==========================================
+
+    recent_service_records = ServiceRecord.objects.select_related(
+        'motorcycle',
+        'appointment'
+    ).order_by(
+        '-created_at'
+    )[:5]
+
+    # ==========================================
+    # REVENUE OVERVIEW
+    # ==========================================
+
+    today_revenue = Payment.objects.filter(
+        status='completed',
+        paid_at__date=today
+    ).aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+
+    total_revenue = Payment.objects.filter(
+        status='completed'
+    ).aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+
+        # ==========================================
+    # DASHBOARD CHART DATA
+    # ==========================================
+
+    appointment_chart = {
+        'labels': appointment_chart_labels,
+        'data': appointment_chart_data
+    }
+
+    completed_services_chart = {
+        'labels': completed_service_chart_labels,
+        'appointment_data': appointment_service_chart_data,
+        'walkin_data': walkin_service_chart_data
+    }
+
+    revenue_chart = {
+        'labels': revenue_chart_labels,
+        'data': revenue_chart_data
+    }
+
+    # ==========================================
+    # DASHBOARD CONTEXT
+    # ==========================================
+
+    context = {
+        'today': today,
+        'admin_username': request.user.get_username(),
+        'selected_filter': selected_filter,
+
+        'total_appointments': total_appointments,
+        'total_service_records': total_service_records,
+        'total_customers': total_customers,
+        'appointment_customers': appointment_customers,
+        'walkin_customers': walkin_customers,
+        'total_motorcycles': total_motorcycles,
+        'active_services': active_services,
+
+        'low_stock_parts': low_stock_parts,
+        'low_stock_count': low_stock_count,
+
+        'recent_appointments': recent_appointments,
+        'recent_service_records': recent_service_records,
+
+        'today_revenue': today_revenue,
+        'total_revenue': total_revenue,
+
+        'appointment_chart_data': appointment_chart,
+        'completed_services_chart_data': completed_services_chart,
+        'revenue_chart_data': revenue_chart,
+    }
+
+    return render(
+        request,
+        'service/admin_dashboard.html',
+        context
+    )
+
+
+
 # ==========================================
 # ADMIN APPOINTMENTS
 # ==========================================
@@ -637,38 +1048,174 @@ def admin_appointments(request):
     if not request.user.is_staff:
         return redirect('dashboard')
 
+    # Automatically expire overdue pending appointments.
     expire_overdue_appointments()
 
     today = timezone.localdate()
 
-    today_appointments = Appointment.objects.select_related(
+    # ==========================================
+    # GET FILTER VALUES
+    # ==========================================
+
+    search_query = request.GET.get('search', '').strip()
+
+    start_date_input = request.GET.get('start_date', '').strip()
+    end_date_input = request.GET.get('end_date', '').strip()
+
+    start_date = parse_date(start_date_input) if start_date_input else None
+    end_date = parse_date(end_date_input) if end_date_input else None
+
+    filters_active = bool(
+        search_query or start_date or end_date
+    )
+
+    # ==========================================
+    # BASE APPOINTMENT QUERYSET
+    # ==========================================
+
+    appointments = Appointment.objects.select_related(
         'motorcycle',
         'motorcycle__customer'
-    ).filter(
+    )
+
+    # ==========================================
+    # DATE FILTER
+    # ==========================================
+
+    if start_date:
+        appointments = appointments.filter(
+            appointment_date__gte=start_date
+        )
+
+    if end_date:
+        appointments = appointments.filter(
+            appointment_date__lte=end_date
+        )
+
+    # ==========================================
+    # SEARCH APPOINTMENTS
+    # ==========================================
+
+    if search_query:
+
+        trie = SearchTrie()
+
+        appointment_list = list(appointments)
+
+        # Insert searchable fields into the existing Trie.
+        for appointment in appointment_list:
+
+            motorcycle = appointment.motorcycle
+            customer = motorcycle.customer
+
+            searchable_fields = [
+                customer.name,
+                customer.phone,
+                motorcycle.registration_number,
+                motorcycle.brand,
+                motorcycle.model,
+            ]
+
+            for field in searchable_fields:
+                trie.insert(field, appointment.id)
+
+        search_words = search_query.lower().split()
+
+        # Every search word must match at least one field.
+        for word in search_words:
+
+            matching_ids = trie.search(word)
+
+            search_filter = (
+                Q(pk__in=matching_ids) |
+                Q(motorcycle__customer__name__icontains=word) |
+                Q(motorcycle__customer__phone__icontains=word) |
+                Q(motorcycle__registration_number__icontains=word) |
+                Q(motorcycle__brand__icontains=word) |
+                Q(motorcycle__model__icontains=word)
+            )
+
+            appointments = appointments.filter(search_filter)
+
+    # ==========================================
+    # SEPARATE APPOINTMENTS BY DATE CATEGORY
+    # ==========================================
+
+    today_appointments = appointments.filter(
         appointment_date=today
     ).order_by('appointment_time')
 
-    upcoming_appointments = Appointment.objects.select_related(
-        'motorcycle',
-        'motorcycle__customer'
-    ).filter(
+    upcoming_appointments = appointments.filter(
         appointment_date__gt=today
     ).order_by('appointment_date', 'appointment_time')
 
-    past_appointments = Appointment.objects.select_related(
-        'motorcycle',
-        'motorcycle__customer'
-    ).filter(
+    past_appointments = appointments.filter(
         appointment_date__lt=today
     ).order_by('-appointment_date', '-appointment_time')
+
+    # ==========================================
+    # GROUP APPOINTMENTS BY DATE
+    # ==========================================
+
+    def group_appointments_by_date(queryset):
+
+        grouped_appointments = {}
+
+        for appointment in queryset:
+
+            appointment_date = appointment.appointment_date
+
+            if appointment_date not in grouped_appointments:
+                grouped_appointments[appointment_date] = []
+
+            grouped_appointments[appointment_date].append(
+                appointment
+            )
+
+        groups = [
+            {
+                'date': appointment_date,
+                'appointments': date_appointments,
+            }
+            for appointment_date, date_appointments
+            in grouped_appointments.items()
+        ]
+
+        return groups
+
+    today_groups = group_appointments_by_date(
+        today_appointments
+    )
+
+    upcoming_groups = group_appointments_by_date(
+        upcoming_appointments
+    )
+
+    past_groups = group_appointments_by_date(
+        past_appointments
+    )
+
+    # ==========================================
+    # RENDER PAGE
+    # ==========================================
 
     return render(
         request,
         'service/admin_appointments.html',
         {
-            'today_appointments': today_appointments,
-            'upcoming_appointments': upcoming_appointments,
-            'past_appointments': past_appointments,
+            'today_groups': today_groups,
+            'upcoming_groups': upcoming_groups,
+            'past_groups': past_groups,
+
+            'today_count': today_appointments.count(),
+            'upcoming_count': upcoming_appointments.count(),
+            'past_count': past_appointments.count(),
+
+            'search_query': search_query,
+            'start_date': start_date_input,
+            'end_date': end_date_input,
+
+            'filters_active': filters_active,
         }
     )
 
@@ -816,10 +1363,11 @@ def admin_service_records(request):
     )
 
 
+
+
 # ==========================================
 # ADMIN SERVICE RECORD HISTORY
 # ==========================================
-
 
 @login_required(login_url='login')
 def admin_service_record_history(request):
@@ -827,30 +1375,128 @@ def admin_service_record_history(request):
     if not request.user.is_staff:
         return redirect('dashboard')
 
+    # ==========================================
+    # INITIAL COMPLETED RECORDS
+    # ==========================================
+
     records = ServiceRecord.objects.select_related(
         'motorcycle',
         'motorcycle__customer',
         'appointment'
     ).filter(
         status='completed'
-    ).exclude(
-        appointment__status='cancelled'
     )
 
-    # Search by customer name or motorcycle registration.
-    search_query = request.GET.get('search', '').strip()
+    # ==========================================
+    # SEARCH FILTER
+    # ==========================================
+
+    search_query = request.GET.get(
+        'search',
+        ''
+    ).strip()
 
     if search_query:
+
+        # Create Trie for prefix searching.
+        trie = SearchTrie()
+
+        # Insert searchable information.
+        for record in records:
+
+            if record.motorcycle:
+
+                motorcycle = record.motorcycle
+
+                trie.insert(
+                    motorcycle.registration_number,
+                    record.id
+                )
+
+                if motorcycle.customer:
+
+                    trie.insert(
+                        motorcycle.customer.name,
+                        record.id
+                    )
+
+                    trie.insert(
+                        motorcycle.customer.phone,
+                        record.id
+                    )
+
+            # Insert walk-in customer information.
+            trie.insert(
+                record.walkin_customer_name,
+                record.id
+            )
+
+            trie.insert(
+                record.walkin_customer_phone,
+                record.id
+            )
+
+            trie.insert(
+                record.walkin_registration_number,
+                record.id
+            )
+
+        # ==========================================
+        # TRIE PREFIX SEARCH
+        # ==========================================
+
+        matching_ids = set()
+
+        for word in search_query.lower().split():
+
+            matching_ids.update(
+                trie.search(word)
+            )
+
+        # ==========================================
+        # PARTIAL SEARCH USING icontains
+        # ==========================================
+
         records = records.filter(
-            Q(motorcycle__customer__name__icontains=search_query) |
-            Q(motorcycle__registration_number__icontains=search_query) |
-            Q(walkin_customer_name__icontains=search_query) |
-            Q(walkin_registration_number__icontains=search_query)
+            Q(
+                motorcycle__customer__name__icontains=search_query
+            ) |
+            Q(
+                motorcycle__customer__phone__icontains=search_query
+            ) |
+            Q(
+                motorcycle__registration_number__icontains=search_query
+            ) |
+            Q(
+                walkin_customer_name__icontains=search_query
+            ) |
+            Q(
+                walkin_customer_phone__icontains=search_query
+            ) |
+            Q(
+                walkin_registration_number__icontains=search_query
+            ) |
+            Q(
+                id__in=matching_ids
+            )
         )
 
-    # Date filters
-    start_date = request.GET.get('start_date', '')
-    end_date = request.GET.get('end_date', '')
+    # ==========================================
+    # DATE FILTER
+    # ==========================================
+
+    start_date_input = request.GET.get(
+        'start_date',
+        ''
+    )
+
+    end_date_input = request.GET.get(
+        'end_date',
+        ''
+    )
+
+    start_date = parse_date(start_date_input)
+    end_date = parse_date(end_date_input)
 
     if start_date:
         records = records.filter(
@@ -862,46 +1508,357 @@ def admin_service_record_history(request):
             service_date__lte=end_date
         )
 
-    # Newest service date first.
+    # ==========================================
+    # ORDER RECORDS
+    # ==========================================
+
     records = records.order_by(
         '-service_date',
         '-created_at'
     )
 
-    # Retrieve records before grouping.
-    records = list(records)
+    # ==========================================
+    # SEPARATE APPOINTMENT AND WALK-IN RECORDS
+    # ==========================================
 
-    # Retrieve paid invoices in one database query.
-    invoices_by_record = Invoice.objects.filter(
-        service_record_id__in=[record.id for record in records],
-        payment_status='paid'
-    ).in_bulk(field_name='service_record_id')
+    appointment_records = records.filter(
+        appointment__isnull=False
+    )
 
-    # Safely attach each paid invoice to its service record.
-    for record in records:
-        record.history_invoice = invoices_by_record.get(record.id)
+    walkin_records = records.filter(
+        appointment__isnull=True
+    )
 
-    # Group completed records by service date.
-    grouped_records = []
+    # ==========================================
+    # GROUP APPOINTMENT RECORDS BY DATE
+    # ==========================================
+
+    appointment_grouped_records = []
 
     for service_date, date_records in groupby(
-        records,
+        appointment_records,
         key=lambda record: record.service_date
     ):
 
-        grouped_records.append({
+        appointment_grouped_records.append({
             'date': service_date,
             'records': list(date_records)
         })
+
+    # ==========================================
+    # GROUP WALK-IN RECORDS BY DATE
+    # ==========================================
+
+    walkin_grouped_records = []
+
+    for service_date, date_records in groupby(
+        walkin_records,
+        key=lambda record: record.service_date
+    ):
+
+        walkin_grouped_records.append({
+            'date': service_date,
+            'records': list(date_records)
+        })
+
+    # ==========================================
+    # RENDER SERVICE RECORD HISTORY
+    # ==========================================
 
     return render(
         request,
         'service/admin_service_record_history.html',
         {
-            'grouped_records': grouped_records,
+            'service_categories': [
+                {
+                    'title': 'Appointment Customers',
+                    'grouped_records': appointment_grouped_records,
+                },
+                {
+                    'title': 'Walk-in Customers',
+                    'grouped_records': walkin_grouped_records,
+                },
+            ],
             'search_query': search_query,
-            'start_date': start_date,
-            'end_date': end_date,
+            'start_date': start_date_input,
+            'end_date': end_date_input,
+        }
+    )
+
+# ==========================================
+# ADMIN INVOICE MANAGEMENT
+# ==========================================
+
+@login_required(login_url='login')
+def admin_invoice_management(request):
+
+    if not request.user.is_staff:
+        return redirect('dashboard')
+
+    # ==========================================
+    # COMMON SEARCH
+    # ==========================================
+
+    search_query = request.GET.get('q', '').strip()
+
+    # ==========================================
+    # UNPAID BILLS - INITIAL QUERYSET
+    # ==========================================
+
+    unpaid_bills = ServicePaymentSummary.objects.select_related(
+        'service_record',
+        'service_record__motorcycle',
+        'service_record__motorcycle__customer',
+        'service_record__appointment'
+    ).prefetch_related(
+        'payments'
+    ).filter(
+        payment_status='unpaid',
+        service_record__status='completed'
+    )
+
+    # ==========================================
+    # UNPAID BILLS - TRIE PREFIX SEARCH
+    # ==========================================
+
+    if search_query:
+
+        unpaid_trie = SearchTrie()
+
+        unpaid_records = ServicePaymentSummary.objects.select_related(
+            'service_record',
+            'service_record__motorcycle',
+            'service_record__motorcycle__customer'
+        ).filter(
+            payment_status='unpaid',
+            service_record__status='completed'
+        )
+
+        for bill in unpaid_records:
+
+            record = bill.service_record
+
+            if record.motorcycle_id:
+
+                customer = record.motorcycle.customer
+
+                # TRIE: Index registered customer details.
+                unpaid_trie.insert(customer.name, bill.id)
+                unpaid_trie.insert(customer.phone, bill.id)
+                unpaid_trie.insert(
+                    record.motorcycle.registration_number,
+                    bill.id
+                )
+
+            else:
+
+                # TRIE: Index walk-in customer details.
+                unpaid_trie.insert(
+                    record.walkin_customer_name, bill.id
+                )
+                unpaid_trie.insert(
+                    record.walkin_customer_phone, bill.id
+                )
+                unpaid_trie.insert(
+                    record.walkin_registration_number, bill.id
+                )
+
+        unpaid_prefix_ids = set()
+
+        for word in search_query.lower().split():
+            unpaid_prefix_ids.update(
+                unpaid_trie.search(word)
+            )
+
+        # IContains: Match text appearing anywhere in the fields.
+        unpaid_partial_query = Q()
+
+        for word in search_query.split():
+
+            unpaid_partial_query |= (
+                Q(service_record__motorcycle__customer__name__icontains=word) |
+                Q(service_record__motorcycle__customer__phone__icontains=word) |
+                Q(service_record__motorcycle__registration_number__icontains=word) |
+                Q(service_record__walkin_customer_name__icontains=word) |
+                Q(service_record__walkin_customer_phone__icontains=word) |
+                Q(service_record__walkin_registration_number__icontains=word)
+            )
+
+        unpaid_bills = unpaid_bills.filter(
+            Q(id__in=unpaid_prefix_ids) |
+            unpaid_partial_query
+        )
+
+    # ==========================================
+    # UNPAID BILLS - DATE FILTER
+    # ==========================================
+
+    unpaid_start_input = request.GET.get('unpaid_start_date', '')
+    unpaid_end_input = request.GET.get('unpaid_end_date', '')
+
+    unpaid_start_date = parse_date(unpaid_start_input)
+    unpaid_end_date = parse_date(unpaid_end_input)
+
+    if unpaid_start_date:
+        unpaid_bills = unpaid_bills.filter(
+            service_record__service_date__gte=unpaid_start_date
+        )
+
+    if unpaid_end_date:
+        unpaid_bills = unpaid_bills.filter(
+            service_record__service_date__lte=unpaid_end_date
+        )
+
+    unpaid_bills = unpaid_bills.order_by(
+        '-service_record__service_date',
+        '-created_at'
+    )
+
+    # ==========================================
+    # PAID INVOICES - INITIAL QUERYSET
+    # ==========================================
+
+    paid_invoices = Invoice.objects.select_related(
+        'service_record',
+        'service_record__motorcycle',
+        'service_record__motorcycle__customer'
+    ).filter(
+        payment_status='paid'
+    )
+
+    # ==========================================
+    # PAID INVOICES - TRIE PREFIX SEARCH
+    # ==========================================
+
+    if search_query:
+
+        paid_trie = SearchTrie()
+
+        paid_records_for_trie = Invoice.objects.select_related(
+            'service_record',
+            'service_record__motorcycle',
+            'service_record__motorcycle__customer'
+        ).filter(
+            payment_status='paid'
+        )
+
+        for invoice in paid_records_for_trie:
+
+            record = invoice.service_record
+
+            if record.motorcycle_id:
+
+                customer = record.motorcycle.customer
+
+                # TRIE: Index registered customer details.
+                paid_trie.insert(customer.name, invoice.id)
+                paid_trie.insert(customer.phone, invoice.id)
+                paid_trie.insert(
+                    record.motorcycle.registration_number,
+                    invoice.id
+                )
+
+            else:
+
+                # TRIE: Index walk-in customer details.
+                paid_trie.insert(
+                    record.walkin_customer_name, invoice.id
+                )
+                paid_trie.insert(
+                    record.walkin_customer_phone, invoice.id
+                )
+                paid_trie.insert(
+                    record.walkin_registration_number, invoice.id
+                )
+
+            # TRIE: Also index the paid invoice number.
+            paid_trie.insert(invoice.invoice_number, invoice.id)
+
+        paid_prefix_ids = set()
+
+        for word in search_query.lower().split():
+            paid_prefix_ids.update(
+                paid_trie.search(word)
+            )
+
+        # IContains: Match text appearing anywhere in the fields.
+        paid_partial_query = Q()
+
+        for word in search_query.split():
+
+            paid_partial_query |= (
+                Q(service_record__motorcycle__customer__name__icontains=word) |
+                Q(service_record__motorcycle__customer__phone__icontains=word) |
+                Q(service_record__motorcycle__registration_number__icontains=word) |
+                Q(service_record__walkin_customer_name__icontains=word) |
+                Q(service_record__walkin_customer_phone__icontains=word) |
+                Q(service_record__walkin_registration_number__icontains=word) |
+                Q(invoice_number__icontains=word)
+            )
+
+        paid_invoices = paid_invoices.filter(
+            Q(id__in=paid_prefix_ids) |
+            paid_partial_query
+        )
+
+    # ==========================================
+    # PAID INVOICES - DATE FILTER
+    # ==========================================
+
+    paid_start_input = request.GET.get('paid_start_date', '')
+    paid_end_input = request.GET.get('paid_end_date', '')
+
+    paid_start_date = parse_date(paid_start_input)
+    paid_end_date = parse_date(paid_end_input)
+
+    if paid_start_date:
+        paid_invoices = paid_invoices.filter(
+            invoice_date__gte=paid_start_date
+        )
+
+    if paid_end_date:
+        paid_invoices = paid_invoices.filter(
+            invoice_date__lte=paid_end_date
+        )
+
+    paid_invoices = paid_invoices.order_by(
+        '-invoice_date',
+        '-issued_at'
+    )
+
+    # ==========================================
+    # SHOW ONLY SECTIONS WITH SEARCH RESULTS
+    # ==========================================
+
+    show_unpaid_section = (
+        not search_query or unpaid_bills.exists()
+    )
+
+    show_paid_section = (
+        not search_query or paid_invoices.exists()
+    )
+
+    # ==========================================
+    # RENDER INVOICE MANAGEMENT
+    # ==========================================
+
+    return render(
+        request,
+        'service/admin_invoice_management.html',
+        {
+            'unpaid_bills': unpaid_bills,
+            'paid_invoices': paid_invoices,
+
+            'search_query': search_query,
+
+            'unpaid_start_date': unpaid_start_input,
+            'unpaid_end_date': unpaid_end_input,
+
+            'paid_start_date': paid_start_input,
+            'paid_end_date': paid_end_input,
+
+            'show_unpaid_section': show_unpaid_section,
+            'show_paid_section': show_paid_section,
         }
     )
 
@@ -1074,6 +2031,7 @@ def delete_service_record(request, record_id):
 
     return redirect('admin_service_records')
 
+
 # ==========================================
 # UPDATE SERVICE STATUS
 # ==========================================
@@ -1125,11 +2083,49 @@ def update_service_status(request, record_id):
             record.status = 'in_progress'
             record.save(update_fields=['status'])
 
+            # ==========================================
+            # CREATE SERVICING STARTED NOTIFICATION
+            # ==========================================
+
+            if record.motorcycle_id:
+
+                customer = record.motorcycle.customer
+
+                # Only registered customers receive notifications.
+                if customer.user_id:
+
+                    estimated_time = (
+                        record.estimated_time
+                        if record.estimated_time
+                        else 'Not specified yet'
+                    )
+
+                    Notification.objects.get_or_create(
+                        customer=customer,
+                        notification_type='service_started',
+                        service_record=record,
+                        defaults={
+                            'title': 'Servicing Started',
+                            'message': (
+                                'Your motorcycle servicing has started '
+                                'at Brothers Auto Point. '
+                                f'Motorcycle: '
+                                f'{record.motorcycle.registration_number}. '
+                                f'Estimated servicing time: '
+                                f'{estimated_time}. '
+                                'We will notify you when your motorcycle '
+                                'is ready for pickup.'
+                            ),
+                            'motorcycle': record.motorcycle,
+                        }
+                    )
+
         # Do not allow direct completion or reopening.
         else:
             return redirect('admin_service_records')
 
     return redirect('admin_service_records')
+
 
 
 
@@ -1394,6 +2390,36 @@ def complete_service_record(request, record_id):
                         appointment.save(
                             update_fields=['status']
                         )
+                    # ==========================================
+                    # CREATE MOTORCYCLE READY NOTIFICATION
+                    # ==========================================
+
+                    if completed_record.motorcycle_id:
+
+                        customer = completed_record.motorcycle.customer
+
+                        # Only registered customers receive notifications.
+                        if customer.user_id:
+
+                            Notification.objects.get_or_create(
+                                customer=customer,
+                                notification_type='service_ready',
+                                service_record=completed_record,
+                                defaults={
+                                    'title': 'Motorcycle Ready for Pickup',
+                                    'message': (
+                                        'Your motorcycle servicing has '
+                                        'been completed successfully '
+                                        'at Brothers Auto Point. '
+                                        f'Motorcycle: '
+                                        f'{completed_record.motorcycle.registration_number}. '
+                                        'Your motorcycle is now ready '
+                                        'for pickup. Thank you for '
+                                        'choosing us!'
+                                    ),
+                                    'motorcycle': completed_record.motorcycle,
+                                }
+                            )
 
                 else:
                     return render(
@@ -1693,6 +2719,7 @@ def admin_service_bill_review(request, record_id):
         # CASH PAYMENT
         # ==========================================
 
+        
         if action == 'confirm_cash_payment':
 
             try:
@@ -1749,9 +2776,9 @@ def admin_service_bill_review(request, record_id):
 
                     paid_time = timezone.now()
 
-                    # ALGORITHM / DATABASE OPERATION:
-                    # transaction.atomic() ensures that payment creation
-                    # and summary update succeed or fail together.
+                    # ==========================================
+                    # CREATE CASH PAYMENT
+                    # ==========================================
 
                     Payment.objects.create(
                         payment_summary=summary,
@@ -1771,11 +2798,12 @@ def admin_service_bill_review(request, record_id):
                             'paid_at'
                         ]
                     )
+
                     # ==========================================
-                    # CREATE FINAL INVOICE AFTER CASH PAYMENT
+                    # CREATE FINAL INVOICE
                     # ==========================================
 
-                    Invoice.objects.get_or_create(
+                    invoice, created = Invoice.objects.get_or_create(
                         service_record=record,
                         defaults={
                             'invoice_number': (
@@ -1792,6 +2820,39 @@ def admin_service_bill_review(request, record_id):
                             'issued_at': paid_time,
                         }
                     )
+
+                    # ==========================================
+                    # CREATE INVOICE AVAILABLE NOTIFICATION
+                    # ==========================================
+
+                    if record.motorcycle_id:
+
+                        customer = record.motorcycle.customer
+
+                        # Only registered customers receive notifications.
+                        if customer.user_id:
+
+                            Notification.objects.get_or_create(
+                                customer=customer,
+                                notification_type='invoice_available',
+                                invoice=invoice,
+                                defaults={
+                                    'title': 'Invoice Available',
+                                    'message': (
+                                        'Your payment has been received '
+                                        'successfully at Brothers Auto Point. '
+                                        f'Motorcycle: '
+                                        f'{record.motorcycle.registration_number}. '
+                                        f'Invoice Number: '
+                                        f'{invoice.invoice_number}. '
+                                        'Payment Status: Paid. '
+                                        'Your invoice is now available. '
+                                        'You can view or download it '
+                                        'from your account.'
+                                    ),
+                                    'motorcycle': record.motorcycle,
+                                }
+                            )
 
                 messages.success(
                     request,
@@ -1810,6 +2871,7 @@ def admin_service_bill_review(request, record_id):
                 'admin_service_bill_review',
                 record_id=record_id
             )
+
 
         # ==========================================
         # SAVE BILL

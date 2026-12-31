@@ -1,0 +1,151 @@
+
+{% extends 'service/base_customer.html' %}
+{% load static %}
+
+{% block title %}Notifications | TVS Gyaneshwor{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/customer_notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<section class="page-header">
+    <span>CUSTOMER SERVICES</span>
+    <h1>My Notifications 🔔</h1>
+    <p>
+        Stay updated about your appointments, motorcycle servicing
+        and important service reminders.
+    </p>
+</section>
+
+<div class="notification-container">
+
+    <!-- NOTIFICATION HEADING -->
+    <div class="notification-heading">
+        <div>
+            <h2>All Notifications</h2>
+            <p>Stay informed about your motorcycle servicing.</p>
+        </div>
+
+        <div class="notification-count">
+            {{ unread_notification_count }} Unread
+        </div>
+    </div>
+
+    <!-- NOTIFICATION LIST -->
+    <div class="notification-list">
+
+        {% for notification in notifications %}
+
+            <div class="notification-card {% if notification.is_read %}read{% else %}unread{% endif %}">
+
+                <!-- NOTIFICATION ICON -->
+                <div class="notification-icon">
+
+                    {% if notification.notification_type == 'appointment_confirmed' %}
+                        📅
+                    {% elif notification.notification_type == 'appointment_cancelled' %}
+                        ❌
+                    {% elif notification.notification_type == 'service_started' %}
+                        🔧
+                    {% elif notification.notification_type == 'service_ready' %}
+                        🏍️
+                    {% elif notification.notification_type == 'invoice_available' %}
+                        🧾
+                    {% elif notification.notification_type == 'service_due' %}
+                        ⏰
+                    {% else %}
+                        🔔
+                    {% endif %}
+
+                </div>
+
+                <!-- NOTIFICATION CONTENT -->
+                <div class="notification-content">
+
+                    <div class="notification-title-row">
+                        <h3>{{ notification.title }}</h3>
+
+                        {% if not notification.is_read %}
+                            <span class="unread-label">NEW</span>
+                        {% endif %}
+                    </div>
+
+                    <span class="notification-type">
+                        {{ notification.get_notification_type_display }}
+                    </span>
+
+                    <p class="notification-message">
+                        {{ notification.message }}
+                    </p>
+
+                    <span class="notification-date">
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </span>
+
+                    <!-- MARK AS READ -->
+                    {% if not notification.is_read %}
+
+                        <form method="POST"
+                              action="{% url 'mark_notification_read' notification.id %}"
+                              class="mark-read-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="mark-read-btn">
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- BOOK APPOINTMENT -->
+                    {% if notification.notification_type == 'service_due' %}
+
+                        <a href="{% url 'book_appointment' %}"
+                           class="book-appointment-btn">
+                            Book Appointment
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- UNREAD DOT -->
+                {% if not notification.is_read %}
+                    <span class="unread-dot"></span>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <!-- EMPTY STATE -->
+            <div class="notification-empty">
+
+                <div class="empty-icon">🔔</div>
+
+                <h3>No Notifications Yet</h3>
+
+                <p>
+                    You don't have any notifications at the moment.
+                    Important updates about your motorcycle servicing
+                    will appear here.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

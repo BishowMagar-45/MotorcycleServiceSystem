@@ -1,35 +1,970 @@
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
+{% block title %}Admin Dashboard{% endblock %}
+
 {% block extra_css %}
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
 <link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
 {% endblock %}
-
-{% block title %}Admin Dashboard{% endblock %}
 {% block content %}
 
-<div class="welcome">
-    <h1>Welcome, Admin!</h1>
-    <p>Manage your motorcycle servicing system from here.</p>
+
+<!-- WELCOME SECTION -->
+<div class="dashboard-welcome">
+
+    <div>
+        <h1>Welcome, {{ admin_username }}!</h1>
+    </div>
+
+    <div class="dashboard-welcome-actions">
+
+        <!-- DATE FILTER -->
+        <div class="dashboard-filter">
+
+            <a href="?filter=today"
+               class="filter-btn {% if selected_filter == 'today' %}active{% endif %}">
+                Today
+            </a>
+
+            <a href="?filter=overall"
+               class="filter-btn {% if selected_filter == 'overall' %}active{% endif %}">
+                Overall
+            </a>
+
+        </div>
+
+        <!-- CURRENT DATE -->
+        <div class="dashboard-date">
+            <span>Today</span>
+            <strong>{{ today|date:"d M Y" }}</strong>
+        </div>
+
+    </div>
+
 </div>
 
-<div class="cards">
 
-    <div class="card">
-        <h3>Total Appointments</h3>
-        <p>--</p>
+
+<!-- SUMMARY CARDS -->
+<div class="dashboard-stats">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div>
+            <p>Total Appointments</p>
+            <h2>{{ total_appointments }}</h2>
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Service Records</h3>
-        <p>--</p>
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+        <div>
+            <p>Service Records</p>
+            <h2>{{ total_service_records }}</h2>
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Customers</h3>
-        <p>--</p>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div>
+            <p>Total Customers</p>
+            <h2>{{ total_customers }}</h2>
+        </div>
+    </div>
+
+    <!-- APPOINTMENT CUSTOMERS -->
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div>
+            <p>Appointment Customers</p>
+            <h2>{{ appointment_customers }}</h2>
+        </div>
+    </div>
+
+    <!-- WALK-IN CUSTOMERS -->
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="fa-solid fa-person-walking"></i>
+        </div>
+        <div>
+            <p>Walk-in Customers</p>
+            <h2>{{ walkin_customers }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="fa-solid fa-motorcycle"></i>
+        </div>
+        <div>
+            <p>Motorcycles</p>
+            <h2>{{ total_motorcycles }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <i class="fa-solid fa-gears"></i>
+        </div>
+        <div>
+            <p>Active Services</p>
+            <h2>{{ active_services }}</h2>
+        </div>
     </div>
 
 </div>
+
+
+<!-- CHARTS SECTION -->
+<div class="dashboard-section-heading">
+    <div>
+        <h2>Performance Overview</h2>
+        <p>Monitor appointments and service progress.</p>
+    </div>
+</div>
+
+<div class="dashboard-charts">
+
+    <!-- APPOINTMENT TRENDS -->
+    <div class="dashboard-panel chart-panel appointment-chart-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Appointment Trends</h3>
+                <p>Appointments this week (Sunday–Saturday)</p>
+            </div>
+
+            <span class="panel-icon blue">
+                <i class="fa-solid fa-chart-column"></i>
+            </span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="appointmentChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- SECOND ROW CHARTS -->
+    <div class="dashboard-secondary-charts">
+
+        <!-- COMPLETED SERVICES -->
+        <div class="dashboard-panel chart-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Completed Services</h3>
+                    <p>Appointment vs walk-in customers</p>
+                </div>
+
+                <span class="panel-icon purple">
+                    <i class="fa-solid fa-chart-column"></i>
+                </span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="completedServicesChart"></canvas>
+            </div>
+
+        </div>
+
+        <!-- REVENUE TRENDS -->
+        <div class="dashboard-panel chart-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Revenue Trends</h3>
+                    <p>Daily revenue this week (Sunday–Saturday)</p>
+                </div>
+
+                <span class="panel-icon blue">
+                    <i class="fa-solid fa-chart-line"></i>
+                </span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RECENT ACTIVITIES -->
+<div class="dashboard-section-heading">
+    <div>
+        <h2>Recent Activities</h2>
+        <p>Latest appointments and service records.</p>
+    </div>
+</div>
+
+<div class="dashboard-activities">
+
+    <!-- RECENT APPOINTMENTS -->
+    <div class="dashboard-panel activity-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Appointments</h3>
+                <p>Latest 5 appointments</p>
+            </div>
+
+            <a href="{% url 'admin_appointments' %}" class="view-all">
+                View All <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="activity-list">
+
+            {% for appointment in recent_appointments %}
+            <div class="activity-item">
+
+                <div class="activity-icon blue">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+
+                <div class="activity-details">
+                    <strong>
+                        {{ appointment.motorcycle.customer.name|default:"Customer" }}
+                    </strong>
+
+                    <span>
+                        {{ appointment.motorcycle.registration_number }}
+                        · {{ appointment.motorcycle.brand }}
+                    </span>
+
+                    <small>
+                        {{ appointment.appointment_date|date:"d M Y" }}
+                        at {{ appointment.appointment_time|time:"h:i A" }}
+                    </small>
+                </div>
+
+                <span class="status-badge status-{{ appointment.status }}">
+                    {{ appointment.get_status_display }}
+                </span>
+
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fa-regular fa-calendar-xmark"></i>
+                <p>No recent appointments found.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- RECENT SERVICE RECORDS -->
+    <div class="dashboard-panel activity-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Service Records</h3>
+                <p>Latest 5 service records</p>
+            </div>
+
+            <a href="{% url 'admin_service_records' %}" class="view-all">
+                View All <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="activity-list">
+
+            {% for record in recent_service_records %}
+            <div class="activity-item">
+
+                <div class="activity-icon purple">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <div class="activity-details">
+
+                    {% if record.motorcycle %}
+                        <strong>{{ record.motorcycle.customer.name|default:"Customer" }}</strong>
+                        <span>
+                            {{ record.motorcycle.registration_number }}
+                            · {{ record.motorcycle.brand }}
+                        </span>
+                    {% else %}
+                        <strong>{{ record.walkin_customer_name|default:"Walk-in Customer" }}</strong>
+                        <span>
+                            {{ record.walkin_registration_number|default:"No registration" }}
+                            · {{ record.walkin_brand|default:"Motorcycle" }}
+                        </span>
+                    {% endif %}
+
+                    <small>
+                        {{ record.service_date|date:"d M Y" }}
+                    </small>
+
+                </div>
+
+                <span class="status-badge status-{{ record.status }}">
+                    {{ record.get_status_display }}
+                </span>
+
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <p>No recent service records found.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- LOWER DASHBOARD SECTION -->
+<div class="dashboard-lower-grid">
+
+    <!-- LOW STOCK ALERT -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Low Stock Alerts</h3>
+                <p>Parts that need restocking</p>
+            </div>
+
+            <span class="alert-count">{{ low_stock_count }}</span>
+        </div>
+
+        {% if low_stock_parts %}
+
+        <div class="stock-list">
+
+            {% for part in low_stock_parts %}
+            <div class="stock-item">
+
+                <div class="stock-details">
+                    <strong>{{ part.name }}</strong>
+                    <small>Part No: {{ part.part_number }}</small>
+                </div>
+
+                <div class="stock-quantity">
+                    <strong>{{ part.quantity_in_stock }}</strong>
+                    <small>Minimum: {{ part.minimum_stock_level }}</small>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-box-open"></i>
+            <p>No low-stock parts at the moment.</p>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'admin_spare_parts' %}" class="panel-footer-link">
+            Manage Inventory <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+    </div>
+
+    <!-- REVENUE OVERVIEW -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Revenue Overview</h3>
+                <p>Successful payments received</p>
+            </div>
+
+            <span class="panel-icon green">
+                <i class="fa-solid fa-wallet"></i>
+            </span>
+        </div>
+
+        <div class="payment-summary">
+
+            <!-- TODAY'S REVENUE -->
+            <div class="payment-item paid">
+                <div>
+                    <span>Today's Revenue</span>
+                </div>
+
+                <strong>
+                    Rs. {{ today_revenue|floatformat:2 }}
+                </strong>
+            </div>
+
+            <!-- TOTAL REVENUE -->
+            <div class="payment-item unpaid">
+                <div>
+                    <span>Total Revenue Earned</span>
+                </div>
+
+                <strong>
+                    Rs. {{ total_revenue|floatformat:2 }}
+                </strong>
+            </div>
+
+        </div>
+
+        <a href="{% url 'admin_invoice_management' %}" class="panel-footer-link">
+            Manage Invoices <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+    </div>
+
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Quick Actions</h3>
+                <p>Access important sections</p>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+
+            <a href="{% url 'admin_appointments' %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="{% url 'admin_service_records' %}">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Service Records</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="{% url 'admin_invoice_management' %}">
+                <i class="fa-solid fa-file-invoice"></i>
+                <span>Invoice Management</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="{% url 'admin_spare_parts' %}">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Spare Parts</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     CHART DATA
+========================================== -->
+
+{{ appointment_chart_data|json_script:"appointment-chart-data" }}
+{{ completed_services_chart_data|json_script:"completed-services-chart-data" }}
+{{ revenue_chart_data|json_script:"revenue-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ==========================================
+    // LOAD CHART DATA
+    // ==========================================
+
+    const appointmentData = JSON.parse(
+        document.getElementById("appointment-chart-data").textContent
+    );
+
+    const completedServicesData = JSON.parse(
+        document.getElementById("completed-services-chart-data").textContent
+    );
+
+    const revenueData = JSON.parse(
+        document.getElementById("revenue-chart-data").textContent
+    );
+
+
+    // ==========================================
+    // COMMON CHART COLOURS
+    // ==========================================
+
+    const chartColors = {
+        navy: "#172B4D",
+        lavender: "#8580C8",
+        lightLavender: "#B9B4E3",
+        softBlue: "#DCE5F5",
+        grid: "#E5E2F0",
+        text: "#626B80"
+    };
+
+
+    // ==========================================
+    // COMMON CHART OPTIONS
+    // ==========================================
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            tooltip: {
+                backgroundColor: chartColors.navy,
+                titleColor: "#FFFFFF",
+                bodyColor: "#FFFFFF",
+                padding: 12,
+                cornerRadius: 8
+            }
+        }
+    };
+
+
+    // ==========================================
+    // DYNAMIC AXIS INTERVAL CALCULATION
+    // ==========================================
+
+    function getNiceAxis(maxValue, minimumMax) {
+
+        const requiredMax = Math.max(maxValue, minimumMax);
+
+        const roughInterval = requiredMax / 5;
+
+        const magnitude = Math.pow(
+            10,
+            Math.floor(Math.log10(roughInterval))
+        );
+
+        const normalized = roughInterval / magnitude;
+
+        let niceInterval;
+
+        if (normalized <= 1) {
+            niceInterval = 1;
+        } else if (normalized <= 2) {
+            niceInterval = 2;
+        } else if (normalized <= 5) {
+            niceInterval = 5;
+        } else {
+            niceInterval = 10;
+        }
+
+        const stepSize = niceInterval * magnitude;
+
+        const axisMax = Math.ceil(
+            requiredMax / stepSize
+        ) * stepSize;
+
+        return {
+            max: axisMax,
+            stepSize: stepSize
+        };
+    }
+
+
+    // ==========================================
+    // APPOINTMENT TRENDS - BAR CHART
+    // ==========================================
+
+    const appointmentCanvas = document.getElementById("appointmentChart");
+
+    if (appointmentCanvas) {
+
+        const appointmentMaxValue = Math.max(
+            0,
+            ...appointmentData.data.filter(value => value !== null)
+        );
+
+        // Minimum scale: 0 to 50.
+        // Increase maximum automatically when appointments grow.
+        const appointmentAxisMax = Math.max(
+            50,
+            Math.ceil(appointmentMaxValue / 10) * 10
+        );
+
+        new Chart(appointmentCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: appointmentData.labels,
+
+                datasets: [{
+                    label: "Appointments",
+                    data: appointmentData.data,
+
+                    backgroundColor: chartColors.lavender,
+                    hoverBackgroundColor: chartColors.navy,
+
+                    borderRadius: 8,
+                    maxBarThickness: 42
+                }]
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                plugins: {
+                    ...commonOptions.plugins,
+
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+                            color: chartColors.text,
+
+                            font: {
+                                family: "Barlow",
+                                size: 12,
+                                weight: "600"
+                            }
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        max: appointmentAxisMax,
+
+                        ticks: {
+                            stepSize: 10,
+                            precision: 0,
+                            color: chartColors.text,
+                            padding: 10
+                        },
+
+                        grid: {
+                            color: chartColors.grid,
+                            drawBorder: false
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // ==========================================
+    // COMPLETED SERVICES - STACKED BAR CHART
+    // ==========================================
+
+    const completedServicesCanvas = document.getElementById(
+        "completedServicesChart"
+    );
+
+    if (completedServicesCanvas) {
+
+        const allServiceValues = [
+            ...completedServicesData.appointment_data,
+            ...completedServicesData.walkin_data
+        ].filter(value => value !== null);
+
+        const serviceMaxValue = Math.max(
+            0,
+            ...allServiceValues
+        );
+
+        // Minimum scale: 0 to 50.
+        // Interval increases as service volume grows.
+        const serviceAxis = getNiceAxis(
+            serviceMaxValue,
+            50
+        );
+
+        new Chart(completedServicesCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: completedServicesData.labels,
+
+                datasets: [
+
+                    {
+                        label: "Appointment Customers",
+
+                        data: completedServicesData.appointment_data,
+
+                        backgroundColor: chartColors.lavender,
+                        hoverBackgroundColor: "#7772B8",
+
+                        borderRadius: 5,
+                        borderSkipped: false,
+                        stack: "completed-services"
+                    },
+
+                    {
+                        label: "Walk-in Customers",
+
+                        data: completedServicesData.walkin_data,
+
+                        backgroundColor: chartColors.navy,
+                        hoverBackgroundColor: "#263F65",
+
+                        borderRadius: 5,
+                        borderSkipped: false,
+                        stack: "completed-services"
+                    }
+
+                ]
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+
+                plugins: {
+
+                    ...commonOptions.plugins,
+
+                    legend: {
+                        display: true,
+                        position: "bottom",
+
+                        labels: {
+                            color: chartColors.text,
+                            padding: 16,
+                            usePointStyle: true,
+                            pointStyle: "circle",
+
+                            font: {
+                                family: "Barlow",
+                                size: 11,
+                                weight: "600"
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        stacked: true,
+
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+                            color: chartColors.text,
+
+                            font: {
+                                family: "Barlow",
+                                size: 12,
+                                weight: "600"
+                            }
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        max: serviceAxis.max,
+
+                        ticks: {
+                            stepSize: serviceAxis.stepSize,
+                            precision: 0,
+                            color: chartColors.text,
+                            padding: 10
+                        },
+
+                        grid: {
+                            color: chartColors.grid,
+                            drawBorder: false
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // ==========================================
+    // REVENUE TRENDS - LINE CHART
+    // ==========================================
+
+    const revenueCanvas = document.getElementById("revenueChart");
+
+    if (revenueCanvas) {
+
+        const revenueValues = revenueData.data.filter(
+            value => value !== null
+        );
+
+        const revenueMaxValue = Math.max(
+            0,
+            ...revenueValues
+        );
+
+        // Minimum scale: Rs. 50,000.
+        // Automatically select sensible NPR intervals.
+        const revenueAxis = getNiceAxis(
+            revenueMaxValue,
+            50000
+        );
+
+        new Chart(revenueCanvas, {
+
+            type: "line",
+
+            data: {
+                labels: revenueData.labels,
+
+                datasets: [{
+
+                    label: "Revenue",
+
+                    data: revenueData.data,
+
+                    borderColor: chartColors.lavender,
+                    backgroundColor: "rgba(133, 128, 200, 0.14)",
+
+                    fill: true,
+                    tension: 0.35,
+
+                    borderWidth: 3,
+
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+
+                    pointBackgroundColor: "#FFFFFF",
+                    pointBorderColor: chartColors.lavender,
+                    pointBorderWidth: 2,
+
+                    spanGaps: false
+                }]
+            },
+
+            options: {
+
+                ...commonOptions,
+
+                plugins: {
+
+                    ...commonOptions.plugins,
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        ...commonOptions.plugins.tooltip,
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                return "Revenue: Rs. " +
+                                    Number(context.parsed.y).toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+                            color: chartColors.text,
+
+                            font: {
+                                family: "Barlow",
+                                size: 12,
+                                weight: "600"
+                            }
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        max: revenueAxis.max,
+
+                        ticks: {
+
+                            stepSize: revenueAxis.stepSize,
+
+                            color: chartColors.text,
+                            padding: 10,
+
+                            callback: function (value) {
+
+                                return "Rs. " +
+                                    Number(value).toLocaleString("en-IN");
+                            }
+                        },
+
+                        grid: {
+                            color: chartColors.grid,
+                            drawBorder: false
+                        },
+
+                        border: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
 
 {% endblock %}

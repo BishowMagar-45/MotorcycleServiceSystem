@@ -1,0 +1,611 @@
+
+/* ==========================================
+   INVOICE MANAGEMENT
+========================================== */
+
+.invoice-management-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 25px;
+    color: #172b4d;
+}
+
+/* PAGE HEADING */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.invoice-eyebrow {
+    display: inline-block;
+    color: #0866ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* SECTIONS */
+
+.invoice-section {
+    margin-bottom: 35px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+}
+
+.section-heading span {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* INVOICE CARDS */
+
+.invoice-management-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #ffffff;
+    padding: 22px;
+    margin-bottom: 15px;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(23, 43, 77, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.invoice-management-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(23, 43, 77, 0.08);
+}
+
+/* BILL DETAILS */
+
+.invoice-card-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.invoice-card-details h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: #172b4d;
+}
+
+.invoice-card-details p {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.invoice-card-details strong {
+    display: inline-block;
+    margin-top: 10px;
+    color: #0866ff;
+    font-size: 17px;
+}
+
+/* CARD ACTIONS */
+
+.invoice-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    min-width: 160px;
+}
+
+/* STATUS BADGES */
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-badge.unpaid {
+    background: #fff3e0;
+    color: #c77700;
+}
+
+.status-badge.paid {
+    background: #e6f7ed;
+    color: #16834a;
+}
+
+.payment-attempt-status {
+    color: #b7791f;
+    background: #fff8e6;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* ACTION BUTTONS */
+
+.open-bill-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #0866ff;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.open-bill-btn:hover {
+    background: #0754d8;
+    transform: translateY(-2px);
+}
+
+.open-bill-btn:focus-visible {
+    outline: 3px solid #1685ff;
+    outline-offset: 3px;
+}
+
+/* EMPTY STATES */
+
+.empty-invoice-message {
+    background: #ffffff;
+    border: 1px dashed #cbd5e0;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.empty-invoice-message h3 {
+    color: #344563;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.empty-invoice-message p {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .invoice-management-container {
+        padding: 15px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .invoice-management-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+    }
+
+    .invoice-card-actions {
+        width: 100%;
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    .open-bill-btn {
+        width: 100%;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .invoice-management-container {
+        padding: 12px;
+    }
+
+    .page-heading {
+        margin-bottom: 22px;
+    }
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .invoice-card-details h3 {
+        font-size: 15px;
+    }
+
+}
+
+/* ==========================================
+   INVOICE SEARCH AND DATE FILTERS
+========================================== */
+
+.invoice-filter-card {
+    background: #ffffff;
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+}
+
+.invoice-filter-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.invoice-filter-form > input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+    padding: 11px 13px;
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.invoice-filter-form input:focus {
+    border-color: #0866ff;
+    box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.08);
+}
+
+.date-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.date-filter label {
+    color: #526581;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.date-filter input {
+    padding: 10px;
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #344563;
+}
+
+/* FILTER BUTTONS */
+
+.search-btn,
+.reset-btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.search-btn {
+    background: #0866ff;
+    color: #ffffff;
+}
+
+.search-btn:hover {
+    background: #0754d8;
+    transform: translateY(-2px);
+}
+
+.reset-btn {
+    background: #edf1f7;
+    color: #526581;
+}
+
+.reset-btn:hover {
+    background: #dce4ef;
+}
+
+
+/* ==========================================
+   DATE-WISE INVOICE DROPDOWNS
+========================================== */
+
+.date-dropdown {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-dropdown:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.05);
+}
+
+/* DATE DROPDOWN HEADING */
+
+.date-dropdown-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 18px;
+    background: #ffffff;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
+}
+
+.date-dropdown-heading::-webkit-details-marker {
+    display: none;
+}
+
+.date-dropdown-heading::marker {
+    content: "";
+}
+
+.date-dropdown-heading:hover {
+    background: #f8fafc;
+}
+
+/* DATE TITLE */
+
+.date-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.date-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    border-radius: 9px;
+    font-size: 19px;
+}
+
+.date-title h3 {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0 0 4px;
+}
+
+.date-title p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* DATE DROPDOWN RIGHT SIDE */
+
+.date-dropdown-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.record-count {
+    padding: 7px 12px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 20px;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.date-arrow {
+    display: inline-block;
+    color: #64748b;
+    font-size: 22px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.date-dropdown[open] .date-arrow {
+    transform: rotate(180deg);
+}
+
+/* EXPANDED HEADING */
+
+.date-dropdown[open] > .date-dropdown-heading {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* DATE TRANSACTION CONTENT */
+
+.date-records {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    background: #f8fafc;
+    animation: invoiceDropdownFade 0.2s ease;
+}
+
+@keyframes invoiceDropdownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.date-dropdown-heading:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: -3px;
+}
+
+/* RESPONSIVE DATE DROPDOWNS */
+
+@media (max-width: 550px) {
+
+    .date-dropdown-heading {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .date-title {
+        gap: 9px;
+    }
+
+    .date-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .date-title h3 {
+        font-size: 12px;
+    }
+
+    .date-title p {
+        font-size: 10px;
+    }
+
+    .date-dropdown-right {
+        gap: 7px;
+    }
+
+    .record-count {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .date-arrow {
+        font-size: 18px;
+    }
+
+    .date-records {
+        padding: 10px;
+        gap: 10px;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE FILTERS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .invoice-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .invoice-filter-form > input[type="text"] {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .date-filter input {
+        width: 100%;
+    }
+
+    .search-btn,
+    .reset-btn {
+        width: 100%;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE DATE DROPDOWNS
+========================================== */
+
+@media (max-width: 550px) {
+
+    .date-dropdown-heading {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .date-title {
+        gap: 9px;
+    }
+
+    .date-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .date-title h3 {
+        font-size: 12px;
+    }
+
+    .date-title p {
+        font-size: 10px;
+    }
+
+    .date-dropdown-right {
+        gap: 7px;
+    }
+
+    .record-count {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .date-arrow {
+        font-size: 18px;
+    }
+
+    .date-records {
+        padding: 10px;
+        gap: 10px;
+    }
+
+}

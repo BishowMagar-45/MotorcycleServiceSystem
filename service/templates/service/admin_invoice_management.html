@@ -1,0 +1,390 @@
+
+{% extends 'service/base_admin.html' %}
+{% load static %}
+
+{% block title %}Invoice Management | Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_invoice_management.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="invoice-management-container">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+        <div>
+            <span class="invoice-eyebrow">PAYMENT MANAGEMENT</span>
+            <h1>Invoice Management</h1>
+            <p>Manage outstanding bills and successfully paid invoices.</p>
+        </div>
+    </div>
+
+    <!-- COMMON SEARCH BAR -->
+    <div class="invoice-filter-card">
+        <form method="GET" class="invoice-filter-form">
+
+            <input type="hidden" name="unpaid_start_date" value="{{ unpaid_start_date }}">
+            <input type="hidden" name="unpaid_end_date" value="{{ unpaid_end_date }}">
+            <input type="hidden" name="paid_start_date" value="{{ paid_start_date }}">
+            <input type="hidden" name="paid_end_date" value="{{ paid_end_date }}">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search customer, phone, registration or invoice number..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="search-btn">Search</button>
+
+            <a href="?unpaid_start_date={{ unpaid_start_date|urlencode }}&unpaid_end_date={{ unpaid_end_date|urlencode }}&paid_start_date={{ paid_start_date|urlencode }}&paid_end_date={{ paid_end_date|urlencode }}"
+               class="reset-btn">
+                Clear Search
+            </a>
+
+        </form>
+    </div>
+
+
+    <!-- UNPAID BILLS -->
+    {% if show_unpaid_section %}
+
+    <section class="invoice-section">
+
+        <div class="section-heading">
+            <h2>Unpaid Bills</h2>
+            <span>{{ unpaid_bills|length }} Outstanding</span>
+        </div>
+
+        <!-- UNPAID DATE FILTER -->
+        <div class="invoice-filter-card">
+
+            <form method="GET" class="invoice-filter-form">
+
+                <input type="hidden" name="q" value="{{ search_query }}">
+                <input type="hidden" name="paid_start_date" value="{{ paid_start_date }}">
+                <input type="hidden" name="paid_end_date" value="{{ paid_end_date }}">
+
+                <div class="date-filter">
+                    <label for="unpaid_start_date">From</label>
+                    <input
+                        type="date"
+                        id="unpaid_start_date"
+                        name="unpaid_start_date"
+                        value="{{ unpaid_start_date }}"
+                    >
+                </div>
+
+                <div class="date-filter">
+                    <label for="unpaid_end_date">To</label>
+                    <input
+                        type="date"
+                        id="unpaid_end_date"
+                        name="unpaid_end_date"
+                        value="{{ unpaid_end_date }}"
+                    >
+                </div>
+
+                <button type="submit" class="search-btn">Apply Date Filter</button>
+
+                <a href="?q={{ search_query|urlencode }}&paid_start_date={{ paid_start_date|urlencode }}&paid_end_date={{ paid_end_date|urlencode }}"
+                   class="reset-btn">
+                    Reset Dates
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- UNPAID BILLS GROUPED BY DATE -->
+        {% regroup unpaid_bills by service_record.service_date as unpaid_date_groups %}
+
+        {% for date_group in unpaid_date_groups %}
+
+            <details class="date-dropdown">
+
+                <!-- DATE HEADING -->
+                <summary class="date-dropdown-heading">
+
+                    <div class="date-title">
+
+                        <span class="date-icon">📅</span>
+
+                        <div>
+                            <h3>{{ date_group.grouper|date:"d F Y" }}</h3>
+                            <p>Outstanding payment transactions</p>
+                        </div>
+
+                    </div>
+
+                    <div class="date-dropdown-right">
+
+                        <span class="record-count">
+                            {{ date_group.list|length }}
+                            {% if date_group.list|length == 1 %}
+                                Unpaid Bill
+                            {% else %}
+                                Unpaid Bills
+                            {% endif %}
+                        </span>
+
+                        <span class="date-arrow">⌄</span>
+
+                    </div>
+
+                </summary>
+
+                <!-- UNPAID TRANSACTION CONTENT -->
+                <div class="date-records">
+
+                    {% for bill in date_group.list %}
+
+                        {% with record=bill.service_record %}
+
+                        <div class="invoice-management-card">
+
+                            <div class="invoice-card-details">
+
+                                <h3>
+                                    {% if record.motorcycle_id %}
+                                        {{ record.motorcycle.customer.name }}
+                                    {% else %}
+                                        {{ record.walkin_customer_name }}
+                                    {% endif %}
+                                </h3>
+
+                                <p>Service Record #{{ record.id }}</p>
+
+                                <p>
+                                    Registration:
+                                    {% if record.motorcycle_id %}
+                                        {{ record.motorcycle.registration_number }}
+                                    {% else %}
+                                        {{ record.walkin_registration_number }}
+                                    {% endif %}
+                                </p>
+
+                                <strong>Rs. {{ bill.total_amount|floatformat:2 }}</strong>
+
+                            </div>
+
+                            <div class="invoice-card-actions">
+
+                                <span class="status-badge unpaid">Awaiting Payment</span>
+
+                                {% for payment in bill.payments.all %}
+                                    {% if payment.status == 'pending' %}
+                                        <span class="payment-attempt-status">
+                                            {{ payment.get_method_display }}
+                                            Payment Pending
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+
+                                <a href="{% url 'admin_service_bill_review' record.id %}"
+                                   class="open-bill-btn">
+                                    Open Bill
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        {% endwith %}
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+        {% empty %}
+
+            <div class="empty-invoice-message">
+                <h3>No Outstanding Bills Found</h3>
+                <p>No unpaid bills match your search or date filters.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- PAID INVOICES -->
+    {% if show_paid_section %}
+
+    <section class="invoice-section">
+
+        <div class="section-heading">
+            <h2>Paid Invoices</h2>
+            <span>{{ paid_invoices|length }} Paid</span>
+        </div>
+
+        <!-- PAID DATE FILTER -->
+        <div class="invoice-filter-card">
+
+            <form method="GET" class="invoice-filter-form">
+
+                <input type="hidden" name="q" value="{{ search_query }}">
+                <input type="hidden" name="unpaid_start_date" value="{{ unpaid_start_date }}">
+                <input type="hidden" name="unpaid_end_date" value="{{ unpaid_end_date }}">
+
+                <div class="date-filter">
+                    <label for="paid_start_date">From</label>
+                    <input
+                        type="date"
+                        id="paid_start_date"
+                        name="paid_start_date"
+                        value="{{ paid_start_date }}"
+                    >
+                </div>
+
+                <div class="date-filter">
+                    <label for="paid_end_date">To</label>
+                    <input
+                        type="date"
+                        id="paid_end_date"
+                        name="paid_end_date"
+                        value="{{ paid_end_date }}"
+                    >
+                </div>
+
+                <button type="submit" class="search-btn">Apply Date Filter</button>
+
+                <a href="?q={{ search_query|urlencode }}&unpaid_start_date={{ unpaid_start_date|urlencode }}&unpaid_end_date={{ unpaid_end_date|urlencode }}"
+                   class="reset-btn">
+                    Reset Dates
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- PAID INVOICES GROUPED BY DATE -->
+        {% regroup paid_invoices by invoice_date as paid_date_groups %}
+
+        {% for date_group in paid_date_groups %}
+
+            <details class="date-dropdown">
+
+                <!-- DATE HEADING -->
+                <summary class="date-dropdown-heading">
+
+                    <div class="date-title">
+
+                        <span class="date-icon">📅</span>
+
+                        <div>
+                            <h3>{{ date_group.grouper|date:"d F Y" }}</h3>
+                            <p>Paid invoice transactions</p>
+                        </div>
+
+                    </div>
+
+                    <div class="date-dropdown-right">
+
+                        <span class="record-count">
+                            {{ date_group.list|length }}
+                            {% if date_group.list|length == 1 %}
+                                Paid Invoice
+                            {% else %}
+                                Paid Invoices
+                            {% endif %}
+                        </span>
+
+                        <span class="date-arrow">⌄</span>
+
+                    </div>
+
+                </summary>
+
+                <!-- PAID TRANSACTION CONTENT -->
+                <div class="date-records">
+
+                    {% for invoice in date_group.list %}
+
+                        {% with record=invoice.service_record %}
+
+                        <div class="invoice-management-card">
+
+                            <div class="invoice-card-details">
+
+                                <h3>
+                                    {% if record.motorcycle_id %}
+                                        {{ record.motorcycle.customer.name }}
+                                    {% else %}
+                                        {{ record.walkin_customer_name }}
+                                    {% endif %}
+                                </h3>
+
+                                <p>Invoice: {{ invoice.invoice_number }}</p>
+
+                                <p>Service Record #{{ record.id }}</p>
+
+                                <p>
+                                    Registration:
+                                    {% if record.motorcycle_id %}
+                                        {{ record.motorcycle.registration_number }}
+                                    {% else %}
+                                        {{ record.walkin_registration_number }}
+                                    {% endif %}
+                                </p>
+
+                                <strong>Rs. {{ invoice.total_amount|floatformat:2 }}</strong>
+
+                            </div>
+
+                            <div class="invoice-card-actions">
+
+                                <span class="status-badge paid">Paid</span>
+
+                                <a href="{% url 'admin_download_invoice' invoice.id %}"
+                                   class="open-bill-btn">
+                                    Download Invoice
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        {% endwith %}
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+        {% empty %}
+
+            <div class="empty-invoice-message">
+                <h3>No Paid Invoices Found</h3>
+                <p>No paid invoices match your search or date filters.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- NO RESULTS FOR COMMON SEARCH -->
+    {% if search_query and not show_unpaid_section and not show_paid_section %}
+
+        <div class="empty-invoice-message">
+            <h3>No Matching Records Found</h3>
+            <p>No paid invoices or unpaid bills match "{{ search_query }}".</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

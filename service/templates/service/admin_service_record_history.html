@@ -1,3 +1,4 @@
+
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
@@ -17,7 +18,7 @@
         <div>
             <span class="history-eyebrow">SERVICE MANAGEMENT</span>
             <h1>Service Record History</h1>
-            <p>View previously completed motorcycle servicing records, organized by date.</p>
+            <p>View completed motorcycle servicing records, organized by customer type and date.</p>
         </div>
 
         <a href="{% url 'admin_service_records' %}" class="back-btn">
@@ -79,316 +80,397 @@
 
     </div>
 
-    <!-- DATE-GROUPED SERVICE RECORDS -->
+    <!-- CUSTOMER CATEGORY DROPDOWNS -->
 
-    {% for group in grouped_records %}
+    {% for category in service_categories %}
 
-        <section class="date-group">
+        <details class="customer-category-dropdown">
 
-            <!-- DATE HEADING -->
-            <div class="date-heading">
+            <!-- CATEGORY HEADING -->
+            <summary class="customer-category-heading">
 
-                <div class="date-title">
-                    <span class="date-icon">📅</span>
+                <div class="category-title">
+
+                    {% if category.title == 'Appointment Customers' %}
+                        <span class="category-icon">📅</span>
+                    {% else %}
+                        <span class="category-icon">🚶</span>
+                    {% endif %}
 
                     <div>
-                        <h2>{{ group.date|date:"d F Y" }}</h2>
-                        <p>Completed servicing records</p>
+                        <h2>{{ category.title }}</h2>
+
+                        <p>
+                            {% if category.title == 'Appointment Customers' %}
+                                Customers who booked servicing appointments.
+                            {% else %}
+                                Customers who visited the workshop directly.
+                            {% endif %}
+                        </p>
                     </div>
+
                 </div>
 
-                <span class="record-count">
-                    {{ group.records|length }}
-                    {% if group.records|length == 1 %}
-                        Record
-                    {% else %}
-                        Records
-                    {% endif %}
-                </span>
+                <div class="category-right">
 
-            </div>
+                    <span class="record-count">
+                        {% with category_count=category.grouped_records %}
+                            {% if category_count %}
+                                {{ category_count|length }} Date Groups
+                            {% else %}
+                                0 Date Groups
+                            {% endif %}
+                        {% endwith %}
+                    </span>
 
-            <!-- MOTORCYCLE DROPDOWNS -->
-            <div class="date-records">
+                    <span class="category-arrow">⌄</span>
 
-                {% for record in group.records %}
+                </div>
 
-                    <details class="history-dropdown">
+            </summary>
 
-                        <!-- DROPDOWN HEADING -->
-                        <summary class="dropdown-heading">
+            <!-- DATE GROUPS -->
+            <div class="category-content">
 
-                            <div class="motorcycle-heading">
+                {% for group in category.grouped_records %}
 
-                                <div class="motorcycle-icon">
-                                    <span>🏍</span>
-                                </div>
+                    <details class="date-dropdown">
 
-                                <div class="motorcycle-title">
+                        <!-- DATE HEADING -->
+                        <summary class="date-dropdown-heading">
 
-                                    <h3>
-                                        {% if record.appointment %}
-                                            {{ record.motorcycle.registration_number }}
-                                        {% else %}
-                                            {{ record.walkin_registration_number }}
-                                        {% endif %}
-                                    </h3>
+                            <div class="date-title">
 
-                                    <p>
-                                        {% if record.appointment %}
-                                            {{ record.motorcycle.brand }}
-                                            {{ record.motorcycle.model }}
-                                        {% else %}
-                                            {{ record.walkin_brand }}
-                                            {{ record.walkin_model }}
-                                        {% endif %}
-                                    </p>
+                                <span class="date-icon">📅</span>
 
+                                <div>
+                                    <h3>{{ group.date|date:"d F Y" }}</h3>
+                                    <p>Completed servicing records</p>
                                 </div>
 
                             </div>
 
-                            <div class="dropdown-right">
+                            <div class="date-dropdown-right">
 
-                                <span class="completed-badge">
-                                    Completed
+                                <span class="record-count">
+                                    {{ group.records|length }}
+
+                                    {% if group.records|length == 1 %}
+                                        Record
+                                    {% else %}
+                                        Records
+                                    {% endif %}
                                 </span>
 
-                                <span class="dropdown-arrow">⌄</span>
+                                <span class="date-arrow">⌄</span>
 
                             </div>
 
                         </summary>
 
-                        <!-- EXPANDED SERVICE INFORMATION -->
-                        <div class="dropdown-content">
+                        <!-- MOTORCYCLE RECORDS -->
+                        <div class="date-records">
 
-                            <!-- CUSTOMER AND MOTORCYCLE DETAILS -->
-                            <div class="information-section">
+                            {% for record in group.records %}
 
-                                <h4>Customer & Motorcycle Information</h4>
+                                <details class="history-dropdown">
 
-                                <div class="details-grid">
+                                    <!-- MOTORCYCLE HEADING -->
+                                    <summary class="dropdown-heading">
 
-                                    <div class="detail-item">
-                                        <strong>Customer Name</strong>
+                                        <div class="motorcycle-heading">
 
-                                        <span>
-                                            {% if record.appointment %}
-                                                {{ record.motorcycle.customer.name }}
-                                            {% else %}
-                                                {{ record.walkin_customer_name }}
-                                            {% endif %}
-                                        </span>
-                                    </div>
+                                            <div class="motorcycle-icon">
+                                                <span>🏍</span>
+                                            </div>
 
-                                    <div class="detail-item">
-                                        <strong>Customer Phone</strong>
+                                            <div class="motorcycle-title">
 
-                                        <span>
-                                            {% if record.appointment %}
-                                                {{ record.motorcycle.customer.phone }}
-                                            {% else %}
-                                                {{ record.walkin_customer_phone }}
-                                            {% endif %}
-                                        </span>
-                                    </div>
+                                                <h3>
+                                                    {% if record.appointment %}
+                                                        {{ record.motorcycle.registration_number }}
+                                                    {% else %}
+                                                        {{ record.walkin_registration_number }}
+                                                    {% endif %}
+                                                </h3>
 
-                                    <div class="detail-item">
-                                        <strong>Registration Number</strong>
+                                                <p>
+                                                    {% if record.appointment %}
+                                                        {{ record.motorcycle.brand }}
+                                                        {{ record.motorcycle.model }}
+                                                    {% else %}
+                                                        {{ record.walkin_brand }}
+                                                        {{ record.walkin_model }}
+                                                    {% endif %}
+                                                </p>
 
-                                        <span>
-                                            {% if record.appointment %}
-                                                {{ record.motorcycle.registration_number }}
-                                            {% else %}
-                                                {{ record.walkin_registration_number }}
-                                            {% endif %}
-                                        </span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Motorcycle Brand</strong>
-
-                                        <span>
-                                            {% if record.appointment %}
-                                                {{ record.motorcycle.brand }}
-                                            {% else %}
-                                                {{ record.walkin_brand }}
-                                            {% endif %}
-                                        </span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Motorcycle Model</strong>
-
-                                        <span>
-                                            {% if record.appointment %}
-                                                {{ record.motorcycle.model }}
-                                            {% else %}
-                                                {{ record.walkin_model }}
-                                            {% endif %}
-                                        </span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Service Source</strong>
-
-                                        {% if record.appointment %}
-                                            <span class="source-tag appointment-tag">
-                                                Appointment Customer
-                                            </span>
-                                        {% else %}
-                                            <span class="source-tag walkin-tag">
-                                                Walk-in Customer
-                                            </span>
-                                        {% endif %}
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- SERVICE DETAILS -->
-                            <div class="information-section">
-
-                                <h4>Servicing Information</h4>
-
-                                <div class="details-grid">
-
-                                    <div class="detail-item">
-                                        <strong>Service Type</strong>
-                                        <span>{{ record.service_type }}</span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Service Cost</strong>
-                                        <span>Rs. {{ record.service_cost }}</span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Estimated Time</strong>
-
-                                        <span>
-                                            {{ record.estimated_time|default:"Not specified" }}
-                                        </span>
-                                    </div>
-
-                                    <div class="detail-item">
-                                        <strong>Service Date</strong>
-
-                                        <span>
-                                            {{ record.service_date|date:"d M Y" }}
-                                        </span>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- PROBLEM FOUND -->
-                            <div class="description-box">
-
-                                <h4>Problem Found</h4>
-
-                                <p>
-                                    {{ record.problem_found|default:"Not recorded"|linebreaksbr }}
-                                </p>
-
-                            </div>
-
-                            <!-- WORK PERFORMED -->
-                            <div class="description-box">
-
-                                <h4>Work Performed</h4>
-
-                                <p>
-                                    {{ record.work_performed|default:"Not recorded"|linebreaksbr }}
-                                </p>
-
-                            </div>
-
-                            <!-- INVOICE INFORMATION -->
-                            <div class="invoice-history-section">
-
-                                <div class="invoice-history-heading">
-                                    <div>
-                                        <h4>Invoice Information</h4>
-                                        <p>Final payment invoice for this servicing record.</p>
-                                    </div>
-
-                                    {% if record.history_invoice %}
-                                        <span class="invoice-paid-badge">Paid</span>
-                                    {% else %}
-                                        <span class="invoice-unavailable-badge">Unavailable</span>
-                                    {% endif %}
-                                </div>
-
-                                {% if record.history_invoice %}
-
-                                    <div class="invoice-history-details">
-
-                                        <div class="invoice-number">
-                                            <span>Invoice Number</span>
-                                            <strong>
-                                                {{ record.history_invoice.invoice_number }}
-                                            </strong>
-                                        </div>
-
-                                        <div class="invoice-history-actions">
-
-                                            <a
-                                                href="{% url 'admin_download_invoice' record.history_invoice.id %}?view=1"
-                                                class="invoice-view-btn"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <span>👁</span>
-                                                View Invoice
-                                            </a>
-
-                                            <a
-                                                href="{% url 'admin_download_invoice' record.history_invoice.id %}"
-                                                class="invoice-download-btn"
-                                            >
-                                                <span>⬇</span>
-                                                Download PDF
-                                            </a>
+                                            </div>
 
                                         </div>
 
+                                        <div class="dropdown-right">
+
+                                            <span class="completed-badge">
+                                                Completed
+                                            </span>
+
+                                            <span class="dropdown-arrow">⌄</span>
+
+                                        </div>
+
+                                    </summary>
+
+                                    <!-- EXPANDED SERVICE INFORMATION -->
+                                    <div class="dropdown-content">
+
+                                        <!-- CUSTOMER AND MOTORCYCLE DETAILS -->
+                                        <div class="information-section">
+
+                                            <h4>Customer & Motorcycle Information</h4>
+
+                                            <div class="details-grid">
+
+                                                <div class="detail-item">
+                                                    <strong>Customer Name</strong>
+
+                                                    <span>
+                                                        {% if record.appointment %}
+                                                            {{ record.motorcycle.customer.name }}
+                                                        {% else %}
+                                                            {{ record.walkin_customer_name }}
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Customer Phone</strong>
+
+                                                    <span>
+                                                        {% if record.appointment %}
+                                                            {{ record.motorcycle.customer.phone }}
+                                                        {% else %}
+                                                            {{ record.walkin_customer_phone }}
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Registration Number</strong>
+
+                                                    <span>
+                                                        {% if record.appointment %}
+                                                            {{ record.motorcycle.registration_number }}
+                                                        {% else %}
+                                                            {{ record.walkin_registration_number }}
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Motorcycle Brand</strong>
+
+                                                    <span>
+                                                        {% if record.appointment %}
+                                                            {{ record.motorcycle.brand }}
+                                                        {% else %}
+                                                            {{ record.walkin_brand }}
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Motorcycle Model</strong>
+
+                                                    <span>
+                                                        {% if record.appointment %}
+                                                            {{ record.motorcycle.model }}
+                                                        {% else %}
+                                                            {{ record.walkin_model }}
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Service Source</strong>
+
+                                                    {% if record.appointment %}
+                                                        <span class="source-tag appointment-tag">
+                                                            Appointment Customer
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="source-tag walkin-tag">
+                                                            Walk-in Customer
+                                                        </span>
+                                                    {% endif %}
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <!-- SERVICE DETAILS -->
+                                        <div class="information-section">
+
+                                            <h4>Servicing Information</h4>
+
+                                            <div class="details-grid">
+
+                                                <div class="detail-item">
+                                                    <strong>Service Type</strong>
+                                                    <span>{{ record.service_type }}</span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Service Cost</strong>
+                                                    <span>Rs. {{ record.service_cost }}</span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Estimated Time</strong>
+
+                                                    <span>
+                                                        {{ record.estimated_time|default:"Not specified" }}
+                                                    </span>
+                                                </div>
+
+                                                <div class="detail-item">
+                                                    <strong>Service Date</strong>
+
+                                                    <span>
+                                                        {{ record.service_date|date:"d M Y" }}
+                                                    </span>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <!-- PROBLEM FOUND -->
+                                        <div class="description-box">
+
+                                            <h4>Problem Found</h4>
+
+                                            <p>
+                                                {{ record.problem_found|default:"Not recorded"|linebreaksbr }}
+                                            </p>
+
+                                        </div>
+
+                                        <!-- WORK PERFORMED -->
+                                        <div class="description-box">
+
+                                            <h4>Work Performed</h4>
+
+                                            <p>
+                                                {{ record.work_performed|default:"Not recorded"|linebreaksbr }}
+                                            </p>
+
+                                        </div>
+
+                                        <!-- INVOICE INFORMATION -->
+                                        <div class="invoice-history-section">
+
+                                            <div class="invoice-history-heading">
+
+                                                <div>
+                                                    <h4>Invoice Information</h4>
+                                                    <p>Final payment invoice for this servicing record.</p>
+                                                </div>
+
+                                                {% if record.history_invoice %}
+                                                    <span class="invoice-paid-badge">Paid</span>
+                                                {% else %}
+                                                    <span class="invoice-unavailable-badge">Unavailable</span>
+                                                {% endif %}
+
+                                            </div>
+
+                                            {% if record.history_invoice %}
+
+                                                <div class="invoice-history-details">
+
+                                                    <div class="invoice-number">
+                                                        <span>Invoice Number</span>
+
+                                                        <strong>
+                                                            {{ record.history_invoice.invoice_number }}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div class="invoice-history-actions">
+
+                                                        <a
+                                                            href="{% url 'admin_download_invoice' record.history_invoice.id %}?view=1"
+                                                            class="invoice-view-btn"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            <span>👁</span>
+                                                            View Invoice
+                                                        </a>
+
+                                                        <a
+                                                            href="{% url 'admin_download_invoice' record.history_invoice.id %}"
+                                                            class="invoice-download-btn"
+                                                        >
+                                                            <span>⬇</span>
+                                                            Download PDF
+                                                        </a>
+
+                                                    </div>
+
+                                                </div>
+
+                                            {% else %}
+
+                                                <p class="invoice-unavailable-message">
+                                                    No paid invoice is currently available for this service record.
+                                                </p>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                        <!-- READ ONLY NOTICE -->
+                                        <div class="history-notice">
+                                            <span>✓</span>
+                                            This service has been completed and stored in service history.
+                                            This record is read-only.
+                                        </div>
+
                                     </div>
 
-                                {% else %}
+                                </details>
 
-                                    <p class="invoice-unavailable-message">
-                                        No paid invoice is currently available for this service record.
-                                    </p>
-
-                                {% endif %}
-
-                            </div>
-
-                            <!-- READ ONLY NOTICE -->
-                            <div class="history-notice">
-                                <span>✓</span>
-                                This service has been completed and stored in service history.
-                                This record is read-only.
-                            </div>
+                            {% endfor %}
 
                         </div>
 
                     </details>
 
+                {% empty %}
+
+                    <div class="empty category-empty">
+
+                        <div class="empty-icon">📋</div>
+
+                        <h3>No Records in This Category</h3>
+
+                        <p>
+                            No completed servicing records match this category and your selected filters.
+                        </p>
+
+                    </div>
+
                 {% endfor %}
 
             </div>
 
-        </section>
+        </details>
 
     {% empty %}
 
-        <!-- EMPTY STATE -->
         <div class="empty">
 
             <div class="empty-icon">📋</div>

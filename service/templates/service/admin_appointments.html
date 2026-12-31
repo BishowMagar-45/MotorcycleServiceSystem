@@ -1,3 +1,4 @@
+
 {% extends 'service/base_admin.html' %}
 {% load static %}
 
@@ -11,185 +12,444 @@
 
 <div class="container">
 
+    <!-- PAGE HEADING -->
+
     <div class="page-heading">
         <h1>Manage Appointments</h1>
         <p>View and manage customer service appointments.</p>
     </div>
 
-    <!-- TODAY'S APPOINTMENTS -->
 
-    <section class="appointment-section">
+    <!-- ======================================
+         SEARCH AND DATE FILTER
+    ======================================= -->
 
-        <div class="section-heading">
+    <div class="filter-card">
+
+        <form method="GET" class="filter-form">
+
+            <!-- SEARCH -->
+
+            <div class="filter-group search-group">
+
+                <label for="appointment-search">
+                    Search Appointments
+                </label>
+
+                <input
+                    type="text"
+                    id="appointment-search"
+                    name="search"
+                    placeholder="Customer name, phone or registration number"
+                    value="{{ search_query }}"
+                >
+
+            </div>
+
+
+            <!-- START DATE -->
+
+            <div class="filter-group">
+
+                <label for="start-date">
+                    From Date
+                </label>
+
+                <input
+                    type="date"
+                    id="start-date"
+                    name="start_date"
+                    value="{{ start_date }}"
+                >
+
+            </div>
+
+
+            <!-- END DATE -->
+
+            <div class="filter-group">
+
+                <label for="end-date">
+                    To Date
+                </label>
+
+                <input
+                    type="date"
+                    id="end-date"
+                    name="end_date"
+                    value="{{ end_date }}"
+                    min="{{ start_date }}"
+                >
+
+            </div>
+
+
+            <!-- FILTER BUTTONS -->
+
+            <div class="filter-buttons">
+
+                <button type="submit" class="filter-btn">
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{% url 'admin_appointments' %}"
+                    class="clear-btn"
+                >
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ======================================
+         TODAY'S APPOINTMENTS
+    ======================================= -->
+
+    {% if today_groups or not filters_active %}
+
+    <details class="appointment-section" open>
+
+        <summary class="section-heading">
+
             <h2>Today's Appointments</h2>
+
             <span class="count today-count">
-                {{ today_appointments.count }}
+                {{ today_count }}
             </span>
-        </div>
 
-        {% for appointment in today_appointments %}
+            <span class="section-expand-icon">⌄</span>
 
-        <details class="appointment-item">
+        </summary>
 
-            <summary class="appointment-summary">
 
-                <div class="summary-time">
-                    {{ appointment.appointment_time }}
-                </div>
+        {% for date_group in today_groups %}
 
-                <div class="summary-info">
+        <!-- DATE DROPDOWN -->
+
+        <details class="date-group">
+
+            <summary class="date-summary">
+
+                <div class="date-summary-info">
+
                     <strong>
-                        {{ appointment.motorcycle.brand }}
-                        {{ appointment.motorcycle.model }}
+                        <span class="calendar-icon">📅</span>
+                        {{ date_group.date|date:"d M Y" }}
                     </strong>
 
                     <span>
-                        {{ appointment.motorcycle.customer.name }}
-                        · {{ appointment.motorcycle.registration_number }}
+                        {{ date_group.appointments|length }}
+                        appointment{{ date_group.appointments|length|pluralize }}
                     </span>
-                </div>
 
-                <span class="status {{ appointment.status }}">
-                    {{ appointment.get_status_display }}
-                </span>
+                </div>
 
                 <span class="expand-icon">⌄</span>
 
             </summary>
 
-            <div class="appointment-details">
 
-                {% include "service/includes/appointment_details.html" with appointment=appointment %}
+            <!-- APPOINTMENTS -->
+
+            <div class="date-appointments">
+
+                {% for appointment in date_group.appointments %}
+
+                <details class="appointment-item">
+
+                    <summary class="appointment-summary">
+
+                        <div class="summary-time">
+                            {{ appointment.appointment_time }}
+                        </div>
+
+                        <div class="summary-info">
+
+                            <strong>
+                                {{ appointment.motorcycle.brand }}
+                                {{ appointment.motorcycle.model }}
+                            </strong>
+
+                            <span>
+                                {{ appointment.motorcycle.customer.name }}
+                                · {{ appointment.motorcycle.registration_number }}
+                            </span>
+
+                        </div>
+
+                        <span class="status {{ appointment.status }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+
+                        <span class="expand-icon">⌄</span>
+
+                    </summary>
+
+                    <div class="appointment-details">
+
+                        {% include "service/includes/appointment_details.html" with appointment=appointment %}
+
+                    </div>
+
+                </details>
+
+                {% endfor %}
 
             </div>
 
         </details>
 
         {% empty %}
+
         <div class="empty">
             No appointments scheduled for today.
         </div>
+
         {% endfor %}
 
-    </section>
+    </details>
+
+    {% endif %}
 
 
-    <!-- UPCOMING APPOINTMENTS -->
 
-    <section class="appointment-section">
+    <!-- ======================================
+         UPCOMING APPOINTMENTS
+    ======================================= -->
 
-        <div class="section-heading">
+    {% if upcoming_groups or not filters_active %}
+
+    <details class="appointment-section" open>
+
+        <summary class="section-heading">
+
             <h2>Upcoming Appointments</h2>
+
             <span class="count upcoming-count">
-                {{ upcoming_appointments.count }}
+                {{ upcoming_count }}
             </span>
-        </div>
 
-        {% for appointment in upcoming_appointments %}
+            <span class="section-expand-icon">⌄</span>
 
-        <details class="appointment-item">
+        </summary>
 
-            <summary class="appointment-summary">
 
-                <div class="summary-time">
-                    {{ appointment.appointment_date|date:"d M Y" }}
-                    <small>{{ appointment.appointment_time }}</small>
-                </div>
+        {% for date_group in upcoming_groups %}
 
-                <div class="summary-info">
+        <details class="date-group">
+
+            <summary class="date-summary">
+
+                <div class="date-summary-info">
+
                     <strong>
-                        {{ appointment.motorcycle.brand }}
-                        {{ appointment.motorcycle.model }}
+                        <span class="calendar-icon">📅</span>
+                        {{ date_group.date|date:"d M Y" }}
                     </strong>
 
                     <span>
-                        {{ appointment.motorcycle.customer.name }}
-                        · {{ appointment.motorcycle.registration_number }}
+                        {{ date_group.appointments|length }}
+                        appointment{{ date_group.appointments|length|pluralize }}
                     </span>
-                </div>
 
-                <span class="status {{ appointment.status }}">
-                    {{ appointment.get_status_display }}
-                </span>
+                </div>
 
                 <span class="expand-icon">⌄</span>
 
             </summary>
 
-            <div class="appointment-details">
 
-                {% include "service/includes/appointment_details.html" with appointment=appointment %}
+            <div class="date-appointments">
+
+                {% for appointment in date_group.appointments %}
+
+                <details class="appointment-item">
+
+                    <summary class="appointment-summary">
+
+                        <div class="summary-time">
+                            {{ appointment.appointment_time }}
+                        </div>
+
+                        <div class="summary-info">
+
+                            <strong>
+                                {{ appointment.motorcycle.brand }}
+                                {{ appointment.motorcycle.model }}
+                            </strong>
+
+                            <span>
+                                {{ appointment.motorcycle.customer.name }}
+                                · {{ appointment.motorcycle.registration_number }}
+                            </span>
+
+                        </div>
+
+                        <span class="status {{ appointment.status }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+
+                        <span class="expand-icon">⌄</span>
+
+                    </summary>
+
+                    <div class="appointment-details">
+
+                        {% include "service/includes/appointment_details.html" with appointment=appointment %}
+
+                    </div>
+
+                </details>
+
+                {% endfor %}
 
             </div>
 
         </details>
 
         {% empty %}
+
         <div class="empty">
             No upcoming appointments.
         </div>
+
         {% endfor %}
 
-    </section>
+    </details>
+
+    {% endif %}
 
 
-    <!-- PAST APPOINTMENTS -->
 
-    <section class="appointment-section">
+    <!-- ======================================
+         PAST APPOINTMENTS
+    ======================================= -->
 
-        <div class="section-heading">
+    {% if past_groups or not filters_active %}
+
+    <details class="appointment-section" open>
+
+        <summary class="section-heading">
+
             <h2>Past Appointments</h2>
+
             <span class="count past-count">
-                {{ past_appointments.count }}
+                {{ past_count }}
             </span>
-        </div>
 
-        {% for appointment in past_appointments %}
+            <span class="section-expand-icon">⌄</span>
 
-        <details class="appointment-item">
+        </summary>
 
-            <summary class="appointment-summary">
 
-                <div class="summary-time">
-                    {{ appointment.appointment_date|date:"d M Y" }}
-                    <small>{{ appointment.appointment_time }}</small>
-                </div>
+        {% for date_group in past_groups %}
 
-                <div class="summary-info">
+        <details class="date-group">
+
+            <summary class="date-summary">
+
+                <div class="date-summary-info">
+
                     <strong>
-                        {{ appointment.motorcycle.brand }}
-                        {{ appointment.motorcycle.model }}
+                        <span class="calendar-icon">📅</span>
+                        {{ date_group.date|date:"d M Y" }}
                     </strong>
 
                     <span>
-                        {{ appointment.motorcycle.customer.name }}
-                        · {{ appointment.motorcycle.registration_number }}
+                        {{ date_group.appointments|length }}
+                        appointment{{ date_group.appointments|length|pluralize }}
                     </span>
-                </div>
 
-                <span class="status {{ appointment.status }}">
-                    {{ appointment.get_status_display }}
-                </span>
+                </div>
 
                 <span class="expand-icon">⌄</span>
 
             </summary>
 
-            <div class="appointment-details">
 
-                {% include "service/includes/appointment_details.html" with appointment=appointment %}
+            <div class="date-appointments">
+
+                {% for appointment in date_group.appointments %}
+
+                <details class="appointment-item">
+
+                    <summary class="appointment-summary">
+
+                        <div class="summary-time">
+                            {{ appointment.appointment_time }}
+                        </div>
+
+                        <div class="summary-info">
+
+                            <strong>
+                                {{ appointment.motorcycle.brand }}
+                                {{ appointment.motorcycle.model }}
+                            </strong>
+
+                            <span>
+                                {{ appointment.motorcycle.customer.name }}
+                                · {{ appointment.motorcycle.registration_number }}
+                            </span>
+
+                        </div>
+
+                        <span class="status {{ appointment.status }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+
+                        <span class="expand-icon">⌄</span>
+
+                    </summary>
+
+                    <div class="appointment-details">
+
+                        {% include "service/includes/appointment_details.html" with appointment=appointment %}
+
+                    </div>
+
+                </details>
+
+                {% endfor %}
 
             </div>
 
         </details>
 
         {% empty %}
+
         <div class="empty">
             No past appointments.
         </div>
+
         {% endfor %}
 
-    </section>
+    </details>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         NO FILTER RESULTS
+    ======================================= -->
+
+    {% if filters_active and not today_groups and not upcoming_groups and not past_groups %}
+
+    <div class="empty no-results">
+
+        <strong>No appointments found.</strong>
+
+        <p>
+            Try changing the search term or selected date range.
+        </p>
+
+    </div>
+
+    {% endif %}
 
 </div>
 

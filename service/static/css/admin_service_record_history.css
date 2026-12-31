@@ -1,10 +1,4 @@
-
-/* ==========================================
-   SERVICE RECORD HISTORY - ORGANIZED DESIGN
-========================================== */
-
 /* MAIN CONTAINER */
-
 .container {
     width: 100%;
     max-width: 1200px;
@@ -17,7 +11,9 @@
     box-sizing: border-box;
 }
 
-/* PAGE HEADING */
+/* ==========================================
+   PAGE HEADING
+========================================== */
 
 .page-heading {
     display: flex;
@@ -66,7 +62,9 @@
     background: #c7d2fe;
 }
 
-/* FILTER SECTION */
+/* ==========================================
+   FILTER SECTION
+========================================== */
 
 .filter-card {
     background: white;
@@ -152,35 +150,174 @@
     background: #cbd5e1;
 }
 
-/* DATE GROUP */
+/* ==========================================
+   CUSTOMER CATEGORY DROPDOWNS
+========================================== */
 
-.date-group {
-    margin-bottom: 30px;
+.customer-category-dropdown {
+    background: white;
+    border: 1px solid #dbe3ef;
+    border-radius: 13px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* DATE HEADING */
+.customer-category-dropdown:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
+}
 
-.date-heading {
+/* CATEGORY HEADING */
+
+.customer-category-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 21px 23px;
+    background: #f8fafc;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
+}
+
+.customer-category-heading::-webkit-details-marker {
+    display: none;
+}
+
+.customer-category-heading::marker {
+    content: "";
+}
+
+.customer-category-heading:hover {
+    background: #eff6ff;
+}
+
+.category-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.category-icon {
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e7ff;
+    border-radius: 11px;
+    font-size: 22px;
+}
+
+.category-title h2 {
+    color: #172554;
+    font-size: 17px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.category-title p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* CATEGORY RIGHT SIDE */
+
+.category-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.category-arrow {
+    display: inline-block;
+    color: #64748b;
+    font-size: 25px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.customer-category-dropdown[open] .category-arrow {
+    transform: rotate(180deg);
+}
+
+.customer-category-dropdown[open] > .customer-category-heading {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+}
+
+/* CATEGORY CONTENT */
+
+.category-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: #ffffff;
+}
+
+/* ==========================================
+   DATE DROPDOWNS
+========================================== */
+
+.date-dropdown {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-dropdown:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.05);
+}
+
+/* DATE DROPDOWN HEADING */
+
+.date-dropdown-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    padding: 16px 20px;
-    margin-bottom: 13px;
+    padding: 15px 18px;
     background: #eff6ff;
-    border: 1px solid #dbeafe;
-    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
+}
+
+.date-dropdown-heading::-webkit-details-marker {
+    display: none;
+}
+
+.date-dropdown-heading::marker {
+    content: "";
+}
+
+.date-dropdown-heading:hover {
+    background: #dbeafe;
 }
 
 .date-title {
     display: flex;
     align-items: center;
     gap: 13px;
+    min-width: 0;
 }
 
 .date-icon {
     width: 39px;
     height: 39px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -189,9 +326,10 @@
     font-size: 19px;
 }
 
-.date-title h2 {
+.date-title h2,
+.date-title h3 {
     color: #172554;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 750;
     margin: 0 0 4px;
 }
@@ -200,6 +338,15 @@
     color: #64748b;
     font-size: 12px;
     margin: 0;
+}
+
+/* DATE RIGHT SIDE */
+
+.date-dropdown-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
 }
 
 .record-count {
@@ -213,15 +360,37 @@
     white-space: nowrap;
 }
 
-/* DATE RECORDS */
+.date-arrow {
+    display: inline-block;
+    color: #64748b;
+    font-size: 22px;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.date-dropdown[open] .date-arrow {
+    transform: rotate(180deg);
+}
+
+.date-dropdown[open] > .date-dropdown-heading {
+    background: #dbeafe;
+    border-bottom: 1px solid #bfdbfe;
+}
+
+/* DATE RECORD CONTENT */
 
 .date-records {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    padding: 15px;
+    background: #f8fafc;
+    animation: dropdownFade 0.2s ease;
 }
 
-/* MOTORCYCLE DROPDOWN */
+/* ==========================================
+   MOTORCYCLE DROPDOWN
+========================================== */
 
 .history-dropdown {
     background: white;
@@ -237,7 +406,7 @@
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
-/* DROPDOWN HEADER */
+/* MOTORCYCLE DROPDOWN HEADER */
 
 .dropdown-heading {
     display: flex;
@@ -300,7 +469,7 @@
     margin: 0;
 }
 
-/* DROPDOWN RIGHT SIDE */
+/* MOTORCYCLE DROPDOWN RIGHT SIDE */
 
 .dropdown-right {
     display: flex;
@@ -336,7 +505,9 @@
     border-bottom: 1px solid #e2e8f0;
 }
 
-/* EXPANDED CONTENT */
+/* ==========================================
+   EXPANDED MOTORCYCLE CONTENT
+========================================== */
 
 .dropdown-content {
     padding: 23px 25px;
@@ -441,156 +612,6 @@
     line-height: 1.8;
     margin: 0;
     overflow-wrap: anywhere;
-}
-
-/* READ-ONLY NOTICE */
-
-.history-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: #f0fdf4;
-    color: #166534;
-    border: 1px solid #bbf7d0;
-    padding: 13px 15px;
-    border-radius: 8px;
-    font-size: 12px;
-    margin-top: 22px;
-    line-height: 1.6;
-}
-
-.history-notice span {
-    font-weight: bold;
-    font-size: 15px;
-}
-
-/* EMPTY STATE */
-
-.empty {
-    background: white;
-    padding: 55px 20px;
-    text-align: center;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    color: #64748b;
-}
-
-.empty-icon {
-    font-size: 35px;
-    margin-bottom: 13px;
-}
-
-.empty h3 {
-    color: #172554;
-    margin: 0 0 10px;
-    font-size: 18px;
-}
-
-.empty p {
-    font-size: 13px;
-    margin: 0;
-}
-
-/* RESPONSIVE DESIGN */
-
-@media (max-width: 768px) {
-
-    .filter-form {
-        align-items: stretch;
-    }
-
-    .filter-group {
-        min-width: 100%;
-    }
-
-    .search-group {
-        min-width: 100%;
-    }
-
-    .filter-buttons {
-        width: 100%;
-    }
-
-    .filter-btn,
-    .clear-btn {
-        flex: 1;
-        text-align: center;
-    }
-
-    .dropdown-content {
-        padding: 20px;
-    }
-
-}
-
-@media (max-width: 550px) {
-
-    .page-heading {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .page-heading h1 {
-        font-size: 24px;
-    }
-
-    .details-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .date-heading {
-        padding: 13px;
-    }
-
-    .date-title h2 {
-        font-size: 14px;
-    }
-
-    .dropdown-heading {
-        padding: 15px;
-        gap: 8px;
-    }
-
-    .motorcycle-heading {
-        gap: 10px;
-    }
-
-    .motorcycle-icon {
-        width: 37px;
-        height: 37px;
-        font-size: 18px;
-    }
-
-    .motorcycle-title h3 {
-        font-size: 13px;
-    }
-
-    .motorcycle-title p {
-        font-size: 11px;
-    }
-
-    .dropdown-right {
-        gap: 8px;
-    }
-
-    .completed-badge {
-        padding: 5px 8px;
-        font-size: 10px;
-    }
-
-    .dropdown-arrow {
-        font-size: 19px;
-    }
-
-    .dropdown-content {
-        padding: 16px;
-    }
-
-    .record-count {
-        font-size: 10px;
-        padding: 6px 9px;
-    }
-
 }
 
 /* ==========================================
@@ -721,9 +742,240 @@
     line-height: 1.6;
 }
 
-/* RESPONSIVE INVOICE SECTION */
+/* ==========================================
+   READ-ONLY NOTICE
+========================================== */
+
+.history-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 22px;
+    line-height: 1.6;
+}
+
+.history-notice span {
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.empty {
+    background: white;
+    padding: 55px 20px;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 13px;
+}
+
+.empty h3 {
+    color: #172554;
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.empty p {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.category-empty {
+    padding: 35px 20px;
+    border: none;
+    background: #f8fafc;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 768px) {
+
+    .filter-form {
+        align-items: stretch;
+    }
+
+    .filter-group {
+        min-width: 100%;
+    }
+
+    .search-group {
+        min-width: 100%;
+    }
+
+    .filter-buttons {
+        width: 100%;
+    }
+
+    .filter-btn,
+    .clear-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .category-content {
+        padding: 14px;
+    }
+
+    .dropdown-content {
+        padding: 20px;
+    }
+
+}
 
 @media (max-width: 550px) {
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .customer-category-heading {
+        padding: 16px 13px;
+        gap: 8px;
+    }
+
+    .category-title {
+        gap: 10px;
+    }
+
+    .category-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 18px;
+    }
+
+    .category-title h2 {
+        font-size: 14px;
+    }
+
+    .category-title p {
+        font-size: 10px;
+    }
+
+    .category-right {
+        gap: 7px;
+    }
+
+    .category-right .record-count {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .category-arrow {
+        font-size: 20px;
+    }
+
+    .category-content {
+        padding: 10px;
+        gap: 11px;
+    }
+
+    .date-dropdown-heading {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .date-title {
+        gap: 9px;
+    }
+
+    .date-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .date-title h2,
+    .date-title h3 {
+        font-size: 12px;
+    }
+
+    .date-title p {
+        font-size: 10px;
+    }
+
+    .date-dropdown-right {
+        gap: 7px;
+    }
+
+    .date-dropdown-right .record-count {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .date-arrow {
+        font-size: 18px;
+    }
+
+    .date-records {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dropdown-heading {
+        padding: 15px;
+        gap: 8px;
+    }
+
+    .motorcycle-heading {
+        gap: 10px;
+    }
+
+    .motorcycle-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 18px;
+    }
+
+    .motorcycle-title h3 {
+        font-size: 13px;
+    }
+
+    .motorcycle-title p {
+        font-size: 11px;
+    }
+
+    .dropdown-right {
+        gap: 8px;
+    }
+
+    .completed-badge {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .dropdown-arrow {
+        font-size: 19px;
+    }
+
+    .dropdown-content {
+        padding: 16px;
+    }
 
     .invoice-history-details {
         align-items: stretch;

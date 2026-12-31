@@ -1,4 +1,5 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,57 +8,154 @@
 
     <title>{% block title %}Admin Panel{% endblock %}</title>
 
-    {% load static %}
-
     <link rel="stylesheet" href="{% static 'css/base_admin.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 
 <body>
 
-    <div class="sidebar">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-        <a href="{% url 'dashboard' %}" class="brand">
-            Brothers Auto Point
+        <!-- BRANDING -->
+        <a href="{% url 'admin_dashboard' %}" class="brand">
+
+            <img src="{% static 'images/tvs-logo.jpg' %}"
+                 alt="TVS Logo">
+
+            <div class="brand-text">
+                <h2>TVS Gyaneshwor</h2>
+                <span>Brothers Auto Point Pvt. Ltd.</span>
+            </div>
+
         </a>
 
-        <a href="{% url 'dashboard' %}">
-            Dashboard
-        </a>
+        <!-- NAVIGATION -->
+        <nav class="sidebar-nav">
 
-        <a href="{% url 'admin_appointments' %}">
-            Appointments
-        </a>
+            <p class="nav-heading">MAIN MENU</p>
 
-        <a href="{% url 'admin_service_records' %}">
-            Current Service Records
-        </a>
+            <a href="{% url 'admin_dashboard' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
 
-        <a href="{% url 'admin_service_record_history' %}">
-            Service Record History
-        </a>
-        
-        <a href="{% url 'admin_spare_parts' %}">
-            Spare Parts Inventory
-        </a>
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="8" height="8" rx="1"/>
+                    <rect x="13" y="3" width="8" height="5" rx="1"/>
+                    <rect x="13" y="10" width="8" height="11" rx="1"/>
+                    <rect x="3" y="13" width="8" height="8" rx="1"/>
+                </svg>
 
-        <a href="{% url 'logout' %}">
-            Logout
-        </a>
+                <span>Dashboard</span>
+            </a>
 
-    </div>
+            <a href="{% url 'admin_appointments' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_appointments' %}active{% endif %}">
 
-    <div class="main-content">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 10h18"/>
+                </svg>
 
-        <div class="topbar">
-            <h3>Admin Panel</h3>
-            <span>Administrator</span>
+                <span>Appointments</span>
+            </a>
+
+            <a href="{% url 'admin_service_records' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_service_records' %}active{% endif %}">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/>
+                </svg>
+
+                <span>Current Service Records</span>
+            </a>
+
+            <a href="{% url 'admin_service_record_history' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_service_record_history' %}active{% endif %}">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5M12 7v5l3 2"/>
+                </svg>
+
+                <span>Service Record History</span>
+            </a>
+
+            <a href="{% url 'admin_invoice_management' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_invoice_management' %}active{% endif %}">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/>
+                    <path d="M9 8h6M9 12h6M9 16h3"/>
+                </svg>
+
+                <span>Invoice Management</span>
+            </a>
+
+            <a href="{% url 'admin_spare_parts' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'admin_spare_parts' %}active{% endif %}">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3 3 8l9 5 9-5z"/>
+                    <path d="M3 8v9l9 5 9-5V8M12 13v9"/>
+                </svg>
+
+                <span>Spare Parts Inventory</span>
+            </a>
+
+        </nav>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <a href="{% url 'logout' %}" class="nav-link logout-link">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5M15 12H3"/>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
+
+                <span>Logout</span>
+            </a>
+
+            <p>© 2026 Brothers Auto Point</p>
+
         </div>
 
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div class="topbar-heading">
+                <h3>Dashboard Overview</h3>
+                <p>Manage your servicing operations efficiently.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+
+                <div class="admin-profile-info">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+                    <span>Administrator</span>
+                </div>
+
+            </div>
+
+        </div>
         {% block content %}
         {% endblock %}
 
-    </div>
+    </main>
 
 </body>
 </html>

@@ -207,7 +207,7 @@
                 </span>
 
             </div>
-            
+
             {% if payment_summary.payment_status == 'paid' and payment_summary.service_record.invoice %}
 
                 <div class="invoice-download-section">
@@ -267,9 +267,9 @@
                         Save Bill
                     </button>
 
-                    <a href="{% url 'admin_service_record_history' %}"
-                    class="cancel-btn">
-                        Cancel
+                    <a href="{% url 'admin_invoice_management' %}"
+                        class="cancel-btn">
+                            Cancel
                     </a>
 
                 </div>
